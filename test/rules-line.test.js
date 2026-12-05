@@ -45,6 +45,27 @@ describe('debug-leftover', () => {
     assertFlags('debug-leftover', 'a.js', 'console.log("debug", x)');
     assertFlags('debug-leftover', 'a.js', "console.log('here')");
   });
+  test('flags language-specific debugging calls only in their own files', () => {
+    const cases = {
+      rs: ['let item = dbg!(value);'],
+      rb: ['binding.pry', 'binding.irb', 'byebug'],
+      php: ['var_dump($value);', 'dd($value);', 'dump($value);'],
+    };
+    for (const [extension, lines] of Object.entries(cases)) {
+      for (const line of lines) {
+        assertFlags('debug-leftover', 'a.' + extension, line);
+        for (const other of ['js', 'rs', 'rb', 'php'].filter((ext) => ext !== extension)) {
+          assertClean('debug-leftover', 'a.' + other, line);
+        }
+      }
+    }
+    assertClean('debug-leftover', 'a.php', '$cache->dump($key);');
+    assertClean('debug-leftover', 'a.php', 'function dump($value) {');
+    assertClean('debug-leftover', 'a.rb', "require 'byebug'");
+    assertClean('debug-leftover', 'a.php', 'echo "dd($value)";');
+    assertClean('debug-leftover', 'a.rs', 'let size = 1; // dbg!(size)');
+    assertClean('debug-leftover', 'a.rb', 'process(item) # binding.irb');
+  });
   test('leaves real output and tests alone', () => {
     assertClean('debug-leftover', 'a.js', 'console.log(output)');
     assertClean('debug-leftover', 'a.js', "console.log('Saved 3 files')");

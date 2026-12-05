@@ -118,6 +118,10 @@ Catches `debugger`, `breakpoint()`, `pdb.set_trace()`, `console.debug(...)`,
 `console.log('label:', value)` and `console.log` calls whose text says `debug`,
 `here`, `test` or `>>>`.
 
+In Rust it flags the `dbg!` macro. In Ruby it flags `binding.pry`, `binding.irb`
+and `byebug`. In PHP it flags calls to `var_dump`, `dd` and `dump`.
+For example, replace `let size = dbg!(items.len());` with `let size = items.len();`.
+
 Why: debug output in a pull request means the change was not cleaned up.
 
 ```js
