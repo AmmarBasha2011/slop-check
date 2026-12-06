@@ -11,6 +11,9 @@ Thanks for helping. The most useful things you can send, in order:
 3. **A pull request** for one of the
    [good first issues](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 
+Questions, feature ideas and stories about how you use slop-check go in
+[Discussions](https://github.com/tisankanj/slop-check/discussions).
+
 ## Setup
 
 ```bash

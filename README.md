@@ -299,7 +299,8 @@ plan.
 False positives are the most useful thing you can report.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests and add a rule,
 and there are [good first issues](https://github.com/tisankanj/slop-check/labels/good%20first%20issue)
-ready to pick up.
+ready to pick up. Questions, feature ideas and stories about how you use
+slop-check go in [Discussions](https://github.com/tisankanj/slop-check/discussions).
 
 A new rule is one object in [src/rules.js](src/rules.js), a test file with
 "flags" and "does not flag" cases, a section in [docs/rules.md](docs/rules.md), and

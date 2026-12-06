@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Question
+    url: https://github.com/tisankanj/slop-check/discussions/categories/q-a
+    about: Ask how to set up or use slop-check.
+  - name: Feature idea or your setup
+    url: https://github.com/tisankanj/slop-check/discussions
+    about: Suggest a feature, or share how you use slop-check and what it caught.
