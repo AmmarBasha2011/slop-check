@@ -240,7 +240,18 @@ repos:
 
 The hook checks the staged diff itself, so it does not need filenames passed by pre-commit.
 With these arguments, it blocks the commit when the score exceeds 30. Without a
-score limit in the hook arguments or project configuration, it only reports findings.
+score limit in the hook arguments or project configuration, it only reports findings —
+and because the hook then always exits 0, pre-commit hides its output. To see the
+findings without a score limit, set `verbose: true` on the hook:
+
+```yaml
+repos:
+  - repo: https://github.com/tisankanj/slop-check
+    rev: v1.3.0
+    hooks:
+      - id: slop-check
+        verbose: true
+```
 
 ## All options
 
