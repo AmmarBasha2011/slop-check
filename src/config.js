@@ -117,7 +117,8 @@ export function loadConfig(rootDir) {
 
   let raw;
   try {
-    raw = JSON.parse(readFileSync(path, 'utf8'));
+    const content = readFileSync(path, 'utf8');
+    raw = JSON.parse(content.replace(/^\uFEFF/, ''));
   } catch (error) {
     config.warnings.push(`could not read ${CONFIG_FILE}: ${error.message}`);
     return config;

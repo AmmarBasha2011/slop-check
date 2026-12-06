@@ -17,14 +17,25 @@ const MAX_REPORT_LENGTH = 60000;
 const MAX_ANNOTATIONS = 10;
 const API_TIMEOUT_MS = 10000;
 
+function parseBooleanInput(raw) {
+  const normalized = (raw || '').trim().toLowerCase();
+  if (normalized === '' || normalized === 'true') {
+    return true;
+  }
+  if (normalized === 'false') {
+    return false;
+  }
+  return null;
+}
+
 function readInputs(env) {
   const maxScoreText = (env['INPUT_MAX-SCORE'] || '').trim();
   return {
     // Number('0x1e') is 30 and Number('1e1') is 10, so only digits count. An
     // empty input leaves the choice of limit to the project configuration.
     maxScore: maxScoreText === '' ? null : (/^\d+$/.test(maxScoreText) ? Number(maxScoreText) : NaN),
-    comment: (env.INPUT_COMMENT || 'true').trim().toLowerCase() !== 'false',
-    annotations: (env.INPUT_ANNOTATIONS || 'true').trim().toLowerCase() !== 'false',
+    comment: parseBooleanInput(env.INPUT_COMMENT),
+    annotations: parseBooleanInput(env.INPUT_ANNOTATIONS),
     token: env['INPUT_GITHUB-TOKEN'] || '',
   };
 }
@@ -214,6 +225,12 @@ export async function runAction({ env, fetchFn, cwd }) {
     const validMaxScore = Number.isInteger(inputs.maxScore) && inputs.maxScore >= 0 && inputs.maxScore <= 100;
     if (inputs.maxScore !== null && !validMaxScore) {
       throw new SlopCheckError('max-score must be a whole number from 0 to 100');
+    }
+    if (inputs.comment === null) {
+      throw new SlopCheckError('comment must be true or false');
+    }
+    if (inputs.annotations === null) {
+      throw new SlopCheckError('annotations must be true or false');
     }
     const root = findRepoRoot(cwd);
     config = loadConfig(root);

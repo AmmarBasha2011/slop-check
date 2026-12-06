@@ -15,6 +15,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 - The action documents its score limit fallback and reports where the active limit came from.
 - The README pre-commit example sets a score limit so the hook can block commits.
+- The README explains that pre-commit hides a passing hook's output and shows where `verbose: true` goes.
+- Read `.slopcheckrc.json` files saved with a UTF-8 byte order mark.
+- The action fails with a clear message when `comment` or `annotations` is not `true` or `false`.
 
 ## [1.3.0] - 2026-12-06
 

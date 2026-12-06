@@ -130,8 +130,8 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 | Input | Default | What it does |
 | --- | --- | --- |
 | `max-score` | empty | Fail the job when the score is above this whole number from 0 to 100. An empty input uses `maxScore` from `.slopcheckrc.json` if set. With neither limit set, scores do not fail the job. |
-| `comment` | `true` | Post one PR comment and update it on every push. `false`, in any case, turns it off. |
-| `annotations` | `true` | Show findings as inline annotations on the diff. |
+| `comment` | `true` | Post one PR comment and update it on every push. Takes `true` or `false`, in any case; any other value fails the job. |
+| `annotations` | `true` | Show findings as inline annotations on the diff. Takes `true` or `false`, in any case; any other value fails the job. |
 | `github-token` | `github.token` | Token used for the comment. |
 
 Outputs: `score`, `findings` (the number of findings) and `label` (for example
@@ -240,7 +240,18 @@ repos:
 
 The hook checks the staged diff itself, so it does not need filenames passed by pre-commit.
 With these arguments, it blocks the commit when the score exceeds 30. Without a
-score limit in the hook arguments or project configuration, it only reports findings.
+score limit in the hook arguments or project configuration, it only reports findings,
+and because the hook then always exits 0, pre-commit hides its output. To see the
+findings without a score limit, set `verbose: true` on the hook:
+
+```yaml
+repos:
+  - repo: https://github.com/tisankanj/slop-check
+    rev: v1.3.0
+    hooks:
+      - id: slop-check
+        verbose: true
+```
 
 ## All options
 
@@ -345,8 +356,9 @@ Thank you to everyone who has made slop-check better:
 [Haekal Sandewang](https://github.com/kalongol),
 [viditsharma1405](https://github.com/viditsharma1405),
 [90053Ayush2007](https://github.com/90053Ayush2007),
-[Ammar Elkhateeb](https://github.com/AmmarBasha2011) and
-[isodev](https://github.com/iyazici00).
+[Ammar Elkhateeb](https://github.com/AmmarBasha2011),
+[isodev](https://github.com/iyazici00) and
+[Panda](https://github.com/PandaHUN777).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.

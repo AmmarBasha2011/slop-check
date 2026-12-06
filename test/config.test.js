@@ -69,6 +69,15 @@ test('config reads ignore and maxScore', (t) => {
   assert.equal(isIgnored('docs/a.md', config), true);
 });
 
+test('config reads a UTF-8 BOM without changing string values', (t) => {
+  const pattern = 'docs/\uFEFFnotes.md';
+  const content = '\uFEFF' + JSON.stringify({ ignore: [pattern], maxScore: 0 });
+  const config = loadConfig(dirWithConfig(t, content));
+  assert.equal(config.maxScore, 0);
+  assert.deepEqual(config.ignore, [pattern]);
+  assert.deepEqual(config.warnings, []);
+});
+
 test('invalid JSON gives a warning instead of throwing', (t) => {
   const config = loadConfig(dirWithConfig(t, '{ nope'));
   assert.equal(config.warnings.length, 1);
