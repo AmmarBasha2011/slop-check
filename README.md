@@ -129,7 +129,8 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 | `annotations` | `true` | Show findings as inline annotations on the diff. |
 | `github-token` | `github.token` | Token used for the comment. |
 
-Output: `score`. Pull requests from forks get a read-only token, so they get the
+Outputs: `score`, `findings` (the number of findings) and `label` (for example
+`Mostly human`). Pull requests from forks get a read-only token, so they get the
 job summary but no comment.
 
 ## Rules: what slop-check flags
@@ -139,7 +140,7 @@ job summary but no comment.
 | `empty-catch` | high | `catch (e) {}`, `except: pass`, `if err != nil {}` and empty Ruby `rescue` |
 | `placeholder-code` | high | `// ... existing code ...`, `// TODO: implement` |
 | `catch-rethrow` | medium | A catch block that only rethrows |
-| `debug-leftover` | medium | `debugger`, `console.log('user:', user)`, `breakpoint()`, `dbg!`, `binding.pry`, `var_dump()` |
+| `debug-leftover` | medium | `debugger`, `console.log('user:', user)`, `breakpoint()`, `dbg!`, `binding.pry`, `var_dump()`, `print(f"{x=}")` |
 | `type-escape` | medium | `as any`, `: any`, `@ts-ignore`, bare `# type: ignore` |
 | `change-history-comment` | medium | `// Updated to use ...`, `// Added error handling` |
 | `narration-comment` | medium | `// Let me ...`, `// I've added ...`, `// As requested` |
@@ -168,8 +169,8 @@ A few rules need to understand the code itself. `empty-catch` knows
 `catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C# and PHP, plus Python
 `except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape` covers
 TypeScript and Python. `debug-leftover` also knows Rust `dbg!`, Ruby `binding.pry`,
-`binding.irb` and `byebug`, and PHP `var_dump`, `dd` and `dump`, each only in its
-own language. Files in other languages are skipped.
+`binding.irb` and `byebug`, PHP `var_dump`, `dd` and `dump`, and Python
+`print(f"{x=}")` and `print("here")`, each only in its own language. Files in other languages are skipped.
 
 ## Quiet on human code
 
@@ -200,9 +201,13 @@ Optional `.slopcheckrc.json` in the repo root. Command line flags win over it.
 }
 ```
 
-`ignore` takes `**`, `*` and `?`. Dependencies, build output, lockfiles and
-minified files are skipped already. Add `slop-check-ignore` anywhere on a line to
-skip that line.
+`ignore` supports `**`, `*` and `?` glob patterns. You can use folder names such as
+`docs` or `docs/` to ignore a folder and its contents, or explicit patterns
+such as `./docs/**` and `/docs/**`. Patterns without a path also match
+matching names at any directory depth.
+
+Dependencies, build output, lockfiles and minified files are skipped already.
+Add `slop-check-ignore` anywhere on a line to skip that line.
 
 ## Git pre-commit hook
 
@@ -234,6 +239,7 @@ slop-check [base]          check the current branch against base
   --json                   print JSON instead of text
   --badge                  print a README badge for this score
   --max-score <n>          exit 1 if the score is above n
+  --ignore <glob>          skip paths matching glob (repeatable)
   --list-rules             print every rule with its weight and status
   --no-color               plain output (NO_COLOR is also respected)
   -h, --help               show help
@@ -319,8 +325,14 @@ Thank you to everyone who has made slop-check better:
 [Subhash](https://github.com/kr-subh),
 [Prakash Chand Jain](https://github.com/Prakash-codeMaker),
 [JELLY](https://github.com/chenxiaokeng666-prog),
-[Rishav Raj](https://github.com/rishav-raj-genx) and
-[Tejas Dadhich](https://github.com/Tejaa11).
+[Rishav Raj](https://github.com/rishav-raj-genx),
+[Tejas Dadhich](https://github.com/Tejaa11),
+[Abid Hasan](https://github.com/hasan2733),
+[Danish Dev](https://github.com/Dani-Google),
+[Shreeyassh](https://github.com/s1reyash),
+[Haekal Sandewang](https://github.com/kalongol),
+[viditsharma1405](https://github.com/viditsharma1405) and
+[90053Ayush2007](https://github.com/90053Ayush2007).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.

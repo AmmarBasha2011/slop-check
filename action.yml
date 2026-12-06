@@ -24,6 +24,10 @@ inputs:
 outputs:
   score:
     description: The slop score, from 0 to 100.
+  findings:
+    description: The number of findings.
+  label:
+    description: The label for the score, for example Mostly human.
 runs:
   using: node24
   main: src/action-main.js
