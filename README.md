@@ -128,7 +128,7 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 
 | Input | Default | What it does |
 | --- | --- | --- |
-| `max-score` | empty | Fail the job when the score is above this whole number from 0 to 100. Empty never fails. |
+| `max-score` | empty | Fail the job when the score is above this whole number from 0 to 100. An empty input uses `maxScore` from `.slopcheckrc.json` if set. With neither limit set, scores do not fail the job. |
 | `comment` | `true` | Post one PR comment and update it on every push. `false`, in any case, turns it off. |
 | `annotations` | `true` | Show findings as inline annotations on the diff. |
 | `github-token` | `github.token` | Token used for the comment. |

@@ -6,7 +6,7 @@ branding:
   color: green
 inputs:
   max-score:
-    description: Fail the job when the slop score is above this number (0 to 100). Leave empty to never fail.
+    description: Fail the job when the slop score is above this number (0 to 100). An empty input uses maxScore from .slopcheckrc.json if set.
     required: false
     default: ''
   comment:

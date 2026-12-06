@@ -21,7 +21,7 @@ function readInputs(env) {
   const maxScoreText = (env['INPUT_MAX-SCORE'] || '').trim();
   return {
     // Number('0x1e') is 30 and Number('1e1') is 10, so only digits count. An
-    // empty input still means "never fail", so it stays null.
+    // empty input leaves the choice of limit to the project configuration.
     maxScore: maxScoreText === '' ? null : (/^\d+$/.test(maxScoreText) ? Number(maxScoreText) : NaN),
     comment: (env.INPUT_COMMENT || 'true').trim().toLowerCase() !== 'false',
     annotations: (env.INPUT_ANNOTATIONS || 'true').trim().toLowerCase() !== 'false',
@@ -256,10 +256,12 @@ export async function runAction({ env, fetchFn, cwd }) {
     }
   }
 
-  const maxScore = inputs.maxScore === null ? config.maxScore : inputs.maxScore;
+  const usesConfigLimit = inputs.maxScore === null;
+  const maxScore = usesConfigLimit ? config.maxScore : inputs.maxScore;
   const failed = maxScore !== null && result.score > maxScore;
   if (failed) {
-    process.stdout.write(`::error::Slop score ${result.score} is above max-score ${maxScore}.\n`);
+    const source = usesConfigLimit ? '.slopcheckrc.json' : 'action input';
+    process.stdout.write(`::error::Slop score ${result.score} is above max-score ${maxScore} (from ${source}).\n`);
   }
   return { score: result.score, failed };
 }
