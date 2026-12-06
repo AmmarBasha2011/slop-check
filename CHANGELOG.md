@@ -10,6 +10,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 - `debug-leftover` flags Python `print(f"{x=}")` and `print` calls whose text says
   `debug`, `here`, `test` or `>>>`, such as `print("here")` and `print("debug:", user)`
   ([#44](https://github.com/tisankanj/slop-check/issues/44)).
+- The Action has `findings` and `label` outputs next to `score`
+  ([#51](https://github.com/tisankanj/slop-check/issues/51)).
 - A workflow adds the author of each merged pull request to the README contributors list, once.
 - `debug-leftover` flags Rust `dbg!`, Ruby `binding.pry`, `binding.irb` and `byebug`, and PHP
   `var_dump`, `dd` and `dump`, each only in its own language
@@ -28,6 +30,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- The Action turns the PR comment off for `comment: False` and `comment: FALSE`, not
+  just `comment: false`, so `comment` and `annotations` are read the same way
+  ([#41](https://github.com/tisankanj/slop-check/issues/41)).
 - The CLI rejects a base ref supplied with `--staged` or `--all` and exits with code 2
   ([#27](https://github.com/tisankanj/slop-check/pull/27),
   [@rishav-raj-genx](https://github.com/rishav-raj-genx)).

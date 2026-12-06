@@ -30,7 +30,7 @@ export function scoreFindings(findings, addedLines) {
   }
 
   const lines = Math.max(addedLines, MIN_LINES);
-  const score = Math.min(100, Math.round((points * 100) / lines));
+  const score = Math.min(100, points > 0 ? Math.max(1, Math.round((points * 100) / lines)) : 0);
   const band = BANDS.find((item) => score <= item.max);
   return { score, points, label: band.label, color: band.color };
 }

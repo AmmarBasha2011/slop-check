@@ -49,8 +49,26 @@ function globToRegExp(pattern) {
 }
 
 export function matchGlob(pattern, path) {
-  const fullPattern = pattern.includes('/') ? pattern : `**/${pattern}`;
-  return globToRegExp(fullPattern).test(path);
+  let normalizedPattern = pattern.replace(/^\.?\//, '');
+
+  // A trailing slash means the entire folder should be ignored.
+  if (normalizedPattern.endsWith('/')) {
+    normalizedPattern += '**';
+  }
+
+  // A plain name should match both files and folders at any depth.
+  if (!normalizedPattern.includes('/')) {
+    const filePattern = `**/${normalizedPattern}`;
+    const matchesFile = globToRegExp(filePattern).test(path);
+
+    const isPlainName = !/[*?]/.test(normalizedPattern);
+    const matchesFolder = isPlainName
+      && globToRegExp(`${filePattern}/**`).test(path);
+
+    return matchesFile || matchesFolder;
+  }
+
+  return globToRegExp(normalizedPattern).test(path);
 }
 
 function isPlainObject(value) {
