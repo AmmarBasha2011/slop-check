@@ -93,7 +93,8 @@ That prints a badge for your README, like the one at the top of this page:
 
 The score is slop points per 100 added lines, capped at 100. A high finding is
 worth 5 points, a medium one 3, a low one 1. Changes under 20 lines count as 20,
-so one small slip does not score like a disaster.
+so one small slip does not score like a disaster. Any change with a finding scores
+at least 1, so `--max-score 0` always catches it.
 
 ## GitHub Action: check every pull request
 
@@ -203,8 +204,8 @@ Optional `.slopcheckrc.json` in the repo root. Command line flags win over it.
 
 `ignore` supports `**`, `*` and `?` glob patterns. You can use folder names such as
 `docs` or `docs/` to ignore a folder and its contents, or explicit patterns
-such as `./docs/**` and `/docs/**`. Patterns without a path also match
-matching names at any directory depth.
+such as `./docs/**` and `/docs/**`. A pattern without a slash matches that name
+at any depth.
 
 Dependencies, build output, lockfiles and minified files are skipped already.
 Add `slop-check-ignore` anywhere on a line to skip that line.

@@ -9,9 +9,11 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 - `debug-leftover` flags Python `print(f"{x=}")` and `print` calls whose text says
   `debug`, `here`, `test` or `>>>`, such as `print("here")` and `print("debug:", user)`
-  ([#44](https://github.com/tisankanj/slop-check/issues/44)).
+  ([#57](https://github.com/tisankanj/slop-check/pull/57), [@hasan2733](https://github.com/hasan2733)).
 - The Action has `findings` and `label` outputs next to `score`
-  ([#51](https://github.com/tisankanj/slop-check/issues/51)).
+  ([#64](https://github.com/tisankanj/slop-check/pull/64), [@kalongol](https://github.com/kalongol)).
+- A repeatable `--ignore <glob>` flag skips matching paths on top of the config's `ignore` list
+  ([#56](https://github.com/tisankanj/slop-check/pull/56), [@90053Ayush2007](https://github.com/90053Ayush2007)).
 - A workflow adds the author of each merged pull request to the README contributors list, once.
 - `debug-leftover` flags Rust `dbg!`, Ruby `binding.pry`, `binding.irb` and `byebug`, and PHP
   `var_dump`, `dd` and `dump`, each only in its own language
@@ -32,12 +34,18 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 - `--max-score` accepts only digits: an empty value, `0x1e` and `1e1` are rejected in
   both the CLI and the Action, with the existing "whole number from 0 to 100" error
-  ([#43](https://github.com/tisankanj/slop-check/issues/43)).
+  ([#58](https://github.com/tisankanj/slop-check/pull/58), [@hasan2733](https://github.com/hasan2733)).
+- A change with at least one finding scores at least 1, so `--max-score 0` no longer passes a
+  large change that has a finding ([#60](https://github.com/tisankanj/slop-check/pull/60), [@Dani-Google](https://github.com/Dani-Google)).
+- Folder patterns such as `docs`, `docs/`, `./docs/**` and `/docs/**` in `ignore` match the
+  folder ([#65](https://github.com/tisankanj/slop-check/pull/65), [@viditsharma1405](https://github.com/viditsharma1405)).
+- `placeholder-code` reads JSX comments such as `{/* ... existing code ... */}`
+  ([#61](https://github.com/tisankanj/slop-check/pull/61), [@s1reyash](https://github.com/s1reyash)).
 - Files under a capitalized test folder such as Symfony's `Tests/` count as test code
-  ([#30](https://github.com/tisankanj/slop-check/issues/30)).
+  ([#63](https://github.com/tisankanj/slop-check/pull/63), [@kalongol](https://github.com/kalongol)).
 - The Action turns the PR comment off for `comment: False` and `comment: FALSE`, not
   just `comment: false`, so `comment` and `annotations` are read the same way
-  ([#41](https://github.com/tisankanj/slop-check/issues/41)).
+  ([#59](https://github.com/tisankanj/slop-check/pull/59), [@hasan2733](https://github.com/hasan2733)).
 - The CLI rejects a base ref supplied with `--staged` or `--all` and exits with code 2
   ([#27](https://github.com/tisankanj/slop-check/pull/27),
   [@rishav-raj-genx](https://github.com/rishav-raj-genx)).
