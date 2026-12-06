@@ -234,9 +234,12 @@ repos:
     rev: v1.3.0
     hooks:
       - id: slop-check
+        args: [--max-score, '30']
 ```
 
 The hook checks the staged diff itself, so it does not need filenames passed by pre-commit.
+With these arguments, it blocks the commit when the score exceeds 30. Without a
+score limit in the hook arguments or project configuration, it only reports findings.
 
 ## All options
 
