@@ -3,6 +3,7 @@
 [![slop score](https://img.shields.io/badge/slop_score-0-brightgreen)](https://github.com/tisankanj/slop-check)
 [![ci](https://github.com/tisankanj/slop-check/actions/workflows/ci.yml/badge.svg)](https://github.com/tisankanj/slop-check/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@tisankan/slop-check)](https://www.npmjs.com/package/@tisankan/slop-check)
+[![socket](https://socket.dev/api/badge/npm/package/@tisankan/slop-check)](https://socket.dev/npm/package/@tisankan/slop-check)
 [![marketplace](https://img.shields.io/badge/marketplace-slop--check-blue?logo=github)](https://github.com/marketplace/actions/slop-check)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![sponsor](https://img.shields.io/badge/sponsor-tisankanj-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/tisankanj)
