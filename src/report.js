@@ -87,14 +87,22 @@ export function formatText(result, options) {
   }
   const scoreText = paint(`Slop score: ${result.score}/100  ${result.label}`, SCORE_COLORS[result.color], useColor);
   const summary = result.findings.length === 0 ? 'No slop found.' : countBySeverity(result.findings);
-  out.push(scoreText, `${summary}  Run with --badge to add it to your README.`, '');
+  out.push(scoreText, `${summary}  Run with --badge to add it to your README.`);
+  if (options.maxScore != null && options.passed === false) {
+    out.push(paint(`Score ${result.score} is above the limit of ${options.maxScore}.`, 'red', useColor));
+  }
+  out.push('');
   return out.join('\n');
 }
 
-export function formatJson(result) {
+export function formatJson(result, options = {}) {
+  const maxScore = options.maxScore ?? null;
+  const passed = options.passed ?? (maxScore === null || result.score <= maxScore);
   const output = {
     score: result.score,
     label: result.label,
+    maxScore,
+    passed,
     base: result.base,
     mode: result.mode,
     files: result.files,
