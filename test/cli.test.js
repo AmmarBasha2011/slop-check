@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -146,4 +146,23 @@ test('an unexpected crash exits 2 and still prints its stack trace', (t) => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /ENOENT/);
   assert.match(result.stderr, /at readVersion/);
+});
+
+test('a closed stdout pipe ends the run quietly with exit 0', async (t) => {
+  const dir = makeRepo(t);
+  // Enough output that the report is still being written after the reader leaves.
+  commitFile(dir, 'big.js', 'try {\n  run();\n} catch (e) {}\n'.repeat(3000));
+
+  const child = spawn(process.execPath, [BIN, '--all', '--json'], { cwd: dir });
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk;
+  });
+  // Act like `| head -1`: take the first chunk, then close the pipe.
+  child.stdout.once('data', () => child.stdout.destroy());
+  const code = await new Promise((resolve) => child.on('close', resolve));
+
+  assert.equal(code, 0);
+  assert.equal(stderr, '');
 });
