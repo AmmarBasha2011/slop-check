@@ -25,6 +25,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `--max-score` accepts only digits: an empty value, `0x1e` and `1e1` are rejected in
+  both the CLI and the Action, with the existing "whole number from 0 to 100" error
+  ([#43](https://github.com/tisankanj/slop-check/issues/43)).
 - The CLI rejects a base ref supplied with `--staged` or `--all` and exits with code 2
   ([#27](https://github.com/tisankanj/slop-check/pull/27),
   [@rishav-raj-genx](https://github.com/rishav-raj-genx)).

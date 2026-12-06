@@ -74,7 +74,9 @@ function parseMaxScore(value) {
   if (value === undefined) {
     return null;
   }
-  const number = Number(value);
+  // Number('') is 0 and Number('0x1e') is 30, so only digits count.
+  const text = value.trim();
+  const number = /^\d+$/.test(text) ? Number(text) : NaN;
   if (!Number.isInteger(number) || number < 0 || number > 100) {
     throw new SlopCheckError('--max-score must be a whole number from 0 to 100');
   }
