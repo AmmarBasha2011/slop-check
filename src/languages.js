@@ -44,7 +44,8 @@ export function isTestFile(path) {
   if (/_test\.(?:go|py)$/.test(name) || /^test_.*\.py$/.test(name) || /_spec\.rb$/.test(name)) {
     return true;
   }
-  const folders = path.split('/').slice(0, -1);
+  // PHP projects that follow the Symfony layout keep their tests in Tests/.
+  const folders = path.toLowerCase().split('/').slice(0, -1);
   return ['__tests__', 'test', 'tests', 'spec'].some((folder) => folders.includes(folder));
 }
 

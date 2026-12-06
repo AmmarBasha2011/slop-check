@@ -25,6 +25,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- Files under a capitalized test folder such as Symfony's `Tests/` count as test code
+  ([#30](https://github.com/tisankanj/slop-check/issues/30)).
 - The CLI rejects a base ref supplied with `--staged` or `--all` and exits with code 2
   ([#27](https://github.com/tisankanj/slop-check/pull/27),
   [@rishav-raj-genx](https://github.com/rishav-raj-genx)).
