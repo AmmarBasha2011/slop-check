@@ -1,7 +1,7 @@
 // Everything slop-check asks git: where the repo is, what the base is, what changed.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BASE_CANDIDATES = ['origin/main', 'origin/master', 'main', 'master'];
@@ -147,7 +147,7 @@ export function getAllFiles(cwd, keep) {
     const fullPath = join(cwd, path);
     let stats;
     try {
-      stats = statSync(fullPath);
+      stats = lstatSync(fullPath);
     } catch {
       // Tracked but deleted in the working tree: nothing to read.
       continue;
