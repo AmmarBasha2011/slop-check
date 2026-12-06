@@ -47,7 +47,7 @@
         "guid": "benchmark-and-action-tests",
         "status": "active",
         "name": "False-positive benchmark and GitHub Action tests",
-        "description": "Pays for maintainer time on two pieces of work. First, a public false-positive benchmark: a fixed set of human-written open source repositories, run on every release, with each rule's false-positive rate published, so teams can see how often a rule is wrong before they make it a CI gate. Second, end-to-end tests for the GitHub Action across the events it runs on (pull requests, pushes, merge queues and forks with read-only tokens). Today the Action is tested with unit tests against a fake API and by running in this repository's own CI, which has missed several of those event cases.",
+        "description": "Maintainer time for two pieces of work. First, a public false-positive benchmark: a fixed set of human-written open source repositories, run on every release, with each rule's false-positive rate published, so teams can judge a rule before making it a CI gate. Second, end-to-end tests for the GitHub Action on pull requests, pushes, merge queues and forks with read-only tokens. Unit tests with a fake API and this repository's own CI have missed several of these cases.",
         "amount": 10000,
         "currency": "USD",
         "frequency": "one-time",
