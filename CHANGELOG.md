@@ -7,6 +7,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- The Action has `findings` and `label` outputs next to `score`
+  ([#51](https://github.com/tisankanj/slop-check/issues/51)).
 - A workflow adds the author of each merged pull request to the README contributors list, once.
 - `debug-leftover` flags Rust `dbg!`, Ruby `binding.pry`, `binding.irb` and `byebug`, and PHP
   `var_dump`, `dd` and `dump`, each only in its own language

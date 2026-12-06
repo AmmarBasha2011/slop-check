@@ -129,7 +129,8 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 | `annotations` | `true` | Show findings as inline annotations on the diff. |
 | `github-token` | `github.token` | Token used for the comment. |
 
-Output: `score`. Pull requests from forks get a read-only token, so they get the
+Outputs: `score`, `findings` (the number of findings) and `label` (for example
+`Mostly human`). Pull requests from forks get a read-only token, so they get the
 job summary but no comment.
 
 ## Rules: what slop-check flags
