@@ -5,6 +5,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ## [Unreleased]
 
+### Fixed
+
+- The README pre-commit example sets a score limit so the hook can block commits.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added
