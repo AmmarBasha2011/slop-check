@@ -161,6 +161,15 @@ describe('placeholder-value', () => {
   test('flags placeholder values in code', () => {
     assertFlags('placeholder-value', 'a.js', 'const key = "your-api-key-here";');
     assertFlags('placeholder-value', 'a.js', "token: 'YOUR_API_KEY',");
+
+    assertFlags('placeholder-value', 'a.js', 'const key = YOUR_API_KEY;');
+    assertFlags('placeholder-value', 'a.js', 'const token = PUT_YOUR_TOKEN_HERE;');
+
+    assertFlags('placeholder-value', 'a.js', "const a = 'YOUR-API-KEY';");
+    assertFlags('placeholder-value', 'a.js', "const b = 'ENTER_YOUR_API_KEY';");
+    assertFlags('placeholder-value', 'a.js', "const c = 'YOUR_KEY_HERE';");
+    assertFlags('placeholder-value', 'a.js', "const d = 'INSERT_API_KEY_HERE';");
+
     assertFlags('placeholder-value', 'a.js', 'const url = "<your-server-url>";');
     assertFlags('placeholder-value', 'a.py', 'password = "changeme"');
     assertFlags('placeholder-value', 'a.js', 'const secret = REPLACE_ME;');
@@ -169,6 +178,13 @@ describe('placeholder-value', () => {
     assertClean('placeholder-value', 'README.md', 'export TOKEN=YOUR_API_KEY');
     assertClean('placeholder-value', '.env.example', 'TOKEN=YOUR_API_KEY');
     assertClean('placeholder-value', 'test/a.js', "token: 'YOUR_API_KEY',");
+
+    assertClean('placeholder-value', 'a.js', 'const API_KEY_HERE_ENV = process.env.API_KEY;');
+    assertClean('placeholder-value', 'a.js', "const hint = 'Add your key in settings';");
+
+    assertClean('placeholder-value', 'a.js', 'const ENTER_KEY = 13;');
+    assertClean('placeholder-value', 'a.js', 'const input_key = readKey();');
+    assertClean('placeholder-value', 'a.js', "export const ADD_TOKEN = 'auth/addToken';");
   });
 });
 
