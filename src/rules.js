@@ -25,6 +25,12 @@ const DEBUG_OUTPUT = [
   /\bconsole\.log\(\s*(['"`])[^'"`]*(?:\bdebug\b|\bhere\b|\btesting\b|\btest\b|>>>)/i,
 ];
 
+const DEBUG_BY_EXTENSION = {
+  rs: /\bdbg!\s*[(\[{]/,
+  rb: /(?:^|[;\s])(?:binding\.(?:pry|irb)|byebug)(?=\s*(?:$|;|#|if\b|unless\b))/,
+  php: /(?<!\bfunction\s+)(?<![\w$>:])\b(?:var_dump|dd|dump)\s*\(/i,
+};
+
 const TYPESCRIPT_ESCAPES = [/\bas any\b/, /:\s*any\b(?![\w$])/];
 
 const HISTORY_CHANGE = /^(?:updated|changed|modified|refactored|replaced|switched|moved|converted)\s+(?:to|from)\b/i;
@@ -306,7 +312,20 @@ export const RULES = [
     scope: 'line',
     message: 'Debug output left behind.',
     appliesTo: (file) => isCodeFile(file) && !file.isTest && !isScriptFile(file),
-    check: (ctx) => !ctx.isCommentLine && matchesAny(ctx.text, DEBUG_OUTPUT),
+    check: (ctx) => {
+      if (ctx.isCommentLine) {
+        return false;
+      }
+      if (matchesAny(ctx.text, DEBUG_OUTPUT)) {
+        return true;
+      }
+      const pattern = DEBUG_BY_EXTENSION[ctx.file.extension];
+      if (!pattern) {
+        return false;
+      }
+      const code = withoutStrings(ctx.text).split(ctx.file.extension === 'rb' ? '#' : '//')[0];
+      return pattern.test(code);
+    },
   },
   {
     id: 'type-escape',

@@ -139,7 +139,7 @@ job summary but no comment.
 | `empty-catch` | high | `catch (e) {}`, `except: pass`, `if err != nil {}` and empty Ruby `rescue` |
 | `placeholder-code` | high | `// ... existing code ...`, `// TODO: implement` |
 | `catch-rethrow` | medium | A catch block that only rethrows |
-| `debug-leftover` | medium | `debugger`, `console.log('user:', user)`, `breakpoint()` |
+| `debug-leftover` | medium | `debugger`, `console.log('user:', user)`, `breakpoint()`, `dbg!`, `binding.pry`, `var_dump()` |
 | `type-escape` | medium | `as any`, `: any`, `@ts-ignore`, bare `# type: ignore` |
 | `change-history-comment` | medium | `// Updated to use ...`, `// Added error handling` |
 | `narration-comment` | medium | `// Let me ...`, `// I've added ...`, `// As requested` |
