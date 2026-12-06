@@ -20,7 +20,9 @@ const API_TIMEOUT_MS = 10000;
 function readInputs(env) {
   const maxScoreText = (env['INPUT_MAX-SCORE'] || '').trim();
   return {
-    maxScore: maxScoreText === '' ? null : Number(maxScoreText),
+    // Number('0x1e') is 30 and Number('1e1') is 10, so only digits count. An
+    // empty input still means "never fail", so it stays null.
+    maxScore: maxScoreText === '' ? null : (/^\d+$/.test(maxScoreText) ? Number(maxScoreText) : NaN),
     comment: (env.INPUT_COMMENT || 'true').trim().toLowerCase() !== 'false',
     annotations: (env.INPUT_ANNOTATIONS || 'true').trim().toLowerCase() !== 'false',
     token: env['INPUT_GITHUB-TOKEN'] || '',

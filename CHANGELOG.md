@@ -30,6 +30,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `--max-score` accepts only digits: an empty value, `0x1e` and `1e1` are rejected in
+  both the CLI and the Action, with the existing "whole number from 0 to 100" error
+  ([#43](https://github.com/tisankanj/slop-check/issues/43)).
 - Files under a capitalized test folder such as Symfony's `Tests/` count as test code
   ([#30](https://github.com/tisankanj/slop-check/issues/30)).
 - The Action turns the PR comment off for `comment: False` and `comment: FALSE`, not

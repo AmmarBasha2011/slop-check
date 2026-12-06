@@ -225,6 +225,15 @@ test('an invalid max-score fails with a clear error', async (t) => {
   assert.match(lines.join(''), /::error::.*max-score must be a whole number from 0 to 100/);
 });
 
+test('a hex or exponent max-score fails with a clear error', async (t) => {
+  for (const value of ['0x1e', '1e1']) {
+    const { repo, env } = setup(t, { inputs: { 'INPUT_MAX-SCORE': value, INPUT_COMMENT: 'false' } });
+    const { result, output } = await captureStdout(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
+    assert.equal(result.failed, true, value);
+    assert.match(output, /::error::.*max-score must be a whole number from 0 to 100/);
+  }
+});
+
 function captureStdout(fn) {
   const lines = [];
   const write = process.stdout.write;

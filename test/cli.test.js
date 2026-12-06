@@ -50,6 +50,17 @@ test('--max-score fails when the score is above it', (t) => {
   assert.equal(run(makeDirtyBranch(t), ['--max-score', '25']).code, 0);
 });
 
+test('--max-score only accepts digits', (t) => {
+  const dir = makeDirtyBranch(t);
+  for (const value of ['', '0x1e', '1e1', 'high', '101']) {
+    const { code, stderr } = run(dir, ['--max-score', value]);
+    assert.equal(code, 2, value);
+    assert.match(stderr, /--max-score must be a whole number from 0 to 100/);
+  }
+  assert.equal(run(dir, ['--max-score', '7']).code, 1);
+  assert.equal(run(dir, ['--max-score', ' 7 ']).code, 1);
+});
+
 test('--json prints parseable JSON', (t) => {
   const parsed = JSON.parse(run(makeDirtyBranch(t), ['--json']).stdout);
   assert.equal(parsed.score, 25);
