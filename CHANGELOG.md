@@ -20,6 +20,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Changed
 
+- The npm package leaves out `action.yml`, `src/action.js` and `src/action-main.js`, the GitHub
+  Action code the CLI never loads
+  ([#55](https://github.com/tisankanj/slop-check/issues/55)).
 - The README links to the Action's GitHub Marketplace listing, updates contributor credits, and
   invites readers to star the repository.
 - The README explains how to run slop-check, documents supported languages and language-specific
