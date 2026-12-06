@@ -181,6 +181,10 @@ describe('placeholder-value', () => {
 
     assertClean('placeholder-value', 'a.js', 'const API_KEY_HERE_ENV = process.env.API_KEY;');
     assertClean('placeholder-value', 'a.js', "const hint = 'Add your key in settings';");
+
+    assertClean('placeholder-value', 'a.js', 'const ENTER_KEY = 13;');
+    assertClean('placeholder-value', 'a.js', 'const input_key = readKey();');
+    assertClean('placeholder-value', 'a.js', "export const ADD_TOKEN = 'auth/addToken';");
   });
 });
 
