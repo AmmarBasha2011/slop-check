@@ -201,9 +201,13 @@ Optional `.slopcheckrc.json` in the repo root. Command line flags win over it.
 }
 ```
 
-`ignore` takes `**`, `*` and `?`. Dependencies, build output, lockfiles and
-minified files are skipped already. Add `slop-check-ignore` anywhere on a line to
-skip that line.
+`ignore` supports `**`, `*` and `?` glob patterns. You can use folder names such as
+`docs` or `docs/` to ignore a folder and its contents, or explicit patterns
+such as `./docs/**` and `/docs/**`. Patterns without a path also match
+matching names at any directory depth.
+
+Dependencies, build output, lockfiles and minified files are skipped already.
+Add `slop-check-ignore` anywhere on a line to skip that line.
 
 ## Git pre-commit hook
 
