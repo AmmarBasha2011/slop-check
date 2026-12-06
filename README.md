@@ -320,8 +320,9 @@ Thank you to everyone who has made slop-check better:
 [Prakash Chand Jain](https://github.com/Prakash-codeMaker),
 [JELLY](https://github.com/chenxiaokeng666-prog),
 [Rishav Raj](https://github.com/rishav-raj-genx),
-[Tejas Dadhich](https://github.com/Tejaa11) and
-[Abid Hasan](https://github.com/hasan2733).
+[Tejas Dadhich](https://github.com/Tejaa11),
+[Abid Hasan](https://github.com/hasan2733) and
+[Danish Dev](https://github.com/Dani-Google).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
