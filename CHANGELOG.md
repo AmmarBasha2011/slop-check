@@ -5,6 +5,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ## [Unreleased]
 
+### Fixed
+
+- Read `.slopcheckrc.json` files saved with a UTF-8 byte order mark.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added

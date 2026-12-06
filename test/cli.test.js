@@ -111,6 +111,14 @@ test('maxScore from config is used and the flag wins', (t) => {
   assert.equal(run(dir, ['--max-score', '50']).code, 0);
 });
 
+test('the CLI honours maxScore from a config with a UTF-8 BOM', (t) => {
+  const dir = makeDirtyBranch(t);
+  writeFileSync(join(dir, '.slopcheckrc.json'), '\uFEFF{"maxScore": 0}');
+  const { code, stderr } = run(dir, []);
+  assert.equal(code, 1);
+  assert.equal(stderr, '');
+});
+
 test('config warnings go to stderr', (t) => {
   const dir = makeDirtyBranch(t);
   writeFileSync(join(dir, '.slopcheckrc.json'), '{ "rules": { "nope": "off" } }');
