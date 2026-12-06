@@ -32,6 +32,15 @@ test('isTestFile', () => {
   assert.equal(isTestFile('src/contest/a.js'), false);
 });
 
+test('isTestFile matches test folders in any case', () => {
+  for (const path of ['Tests/FooTest.php', 'src/Tests/Unit/BarTest.php', 'Spec/a.rb']) {
+    assert.equal(isTestFile(path), true, path);
+  }
+  assert.equal(isTestFile('src/Latest/a.js'), false);
+  assert.equal(isTestFile('src/Contest/a.js'), false);
+  assert.equal(isTestFile('Tests.php'), false);
+});
+
 test('isExampleFile', () => {
   assert.equal(isExampleFile('.env.example'), true);
   assert.equal(isExampleFile('config/app.sample.json'), true);

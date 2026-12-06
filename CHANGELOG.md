@@ -27,6 +27,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- Files under a capitalized test folder such as Symfony's `Tests/` count as test code
+  ([#30](https://github.com/tisankanj/slop-check/issues/30)).
 - The Action turns the PR comment off for `comment: False` and `comment: FALSE`, not
   just `comment: false`, so `comment` and `annotations` are read the same way
   ([#41](https://github.com/tisankanj/slop-check/issues/41)).
