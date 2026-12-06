@@ -146,6 +146,17 @@ function main() {
   return maxScore !== null && result.score > maxScore ? 1 : 0;
 }
 
+// The reader of a pipe (`| head`, `| grep -m1`) closing early is the reader
+// choosing to stop, not a failure. Node reports it as an async 'error' event
+// on stdout, so the try/catch below never sees it.
+process.stdout.on('error', (error) => {
+  if (error.code === 'EPIPE') {
+    process.exit(0);
+  }
+  process.stderr.write(`${error.stack ?? error}\n`);
+  process.exit(2);
+});
+
 try {
   process.exitCode = main();
 } catch (error) {
