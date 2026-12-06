@@ -332,8 +332,9 @@ Thank you to everyone who has made slop-check better:
 [Danish Dev](https://github.com/Dani-Google),
 [Shreeyassh](https://github.com/s1reyash),
 [Haekal Sandewang](https://github.com/kalongol),
-[viditsharma1405](https://github.com/viditsharma1405) and
-[90053Ayush2007](https://github.com/90053Ayush2007).
+[viditsharma1405](https://github.com/viditsharma1405),
+[90053Ayush2007](https://github.com/90053Ayush2007) and
+[Ammar Elkhateeb](https://github.com/AmmarBasha2011).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
