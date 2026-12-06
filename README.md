@@ -359,8 +359,9 @@ Thank you to everyone who has made slop-check better:
 [viditsharma1405](https://github.com/viditsharma1405),
 [90053Ayush2007](https://github.com/90053Ayush2007),
 [Ammar Elkhateeb](https://github.com/AmmarBasha2011),
-[isodev](https://github.com/iyazici00) and
-[Panda](https://github.com/PandaHUN777).
+[isodev](https://github.com/iyazici00),
+[Panda](https://github.com/PandaHUN777) and
+[Mrityunjay Tiwari](https://github.com/mrityunjay5004).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
