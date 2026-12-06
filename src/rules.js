@@ -55,7 +55,8 @@ const DISCLAIMERS = [
 
 const PLACEHOLDER_VALUES = [
   /your[-_ ]?(?:api[-_ ]?key|secret|token|password)[-_ ]?here/i,
-  /\bYOUR_[A-Z_]*(?:KEY|TOKEN|SECRET|PASSWORD|ID|URL)\b/,
+  /(?:INSERT|ENTER|PUT|ADD)[-_][A-Z_-]*(?:KEY|TOKEN|SECRET|PASSWORD)(?:[-_]HERE)?/i,
+  /YOUR[-_][A-Z_-]*(?:KEY|TOKEN|SECRET|PASSWORD|ID|URL)(?:[-_]HERE)?/i,
   /(['"`])<your[-_ ][^>]+>\1/i,
   /\bREPLACE_ME\b/,
   /(['"`])changeme\1/i,

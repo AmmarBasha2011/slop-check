@@ -12,6 +12,7 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 - The README explains that pre-commit hides a passing hook's output and shows where `verbose: true` goes.
 - Read `.slopcheckrc.json` files saved with a UTF-8 byte order mark.
 - The action fails with a clear message when `comment` or `annotations` is not `true` or `false`.
+- The `placeholder-value` rule recognizes more API key and credential placeholder formats.
 
 ## [1.3.0] - 2026-12-06
 
