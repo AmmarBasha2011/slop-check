@@ -7,6 +7,11 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- `debug-leftover` flags Rust `dbg!`, Ruby `binding.pry`, `binding.irb` and `byebug`, and PHP
+  `var_dump`, `dd` and `dump`, each only in its own language
+  ([#28](https://github.com/tisankanj/slop-check/pull/28), [@Tejaa11](https://github.com/Tejaa11)).
+- `CHANGELOG.md` records every release ([#29](https://github.com/tisankanj/slop-check/pull/29),
+  [@chenxiaokeng666-prog](https://github.com/chenxiaokeng666-prog)).
 - A GitHub release workflow runs the tests on Node.js 26, publishes stable releases to npm with
   provenance, and advances the `v1` tag after publishing.
 
@@ -20,9 +25,11 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 ### Fixed
 
 - The CLI rejects a base ref supplied with `--staged` or `--all` and exits with code 2
-  ([#27](https://github.com/tisankanj/slop-check/pull/27)).
+  ([#27](https://github.com/tisankanj/slop-check/pull/27),
+  [@rishav-raj-genx](https://github.com/rishav-raj-genx)).
 - Tests remove their temporary repositories during teardown
-  ([#26](https://github.com/tisankanj/slop-check/pull/26)).
+  ([#26](https://github.com/tisankanj/slop-check/pull/26),
+  [@chenxiaokeng666-prog](https://github.com/chenxiaokeng666-prog)).
 
 ## [1.2.0] - 2026-12-06
 

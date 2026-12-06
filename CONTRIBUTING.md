@@ -78,6 +78,7 @@ its own tool.
 Add your change under [Unreleased](CHANGELOG.md#unreleased) in each pull request.
 
 Merged changes reach npm with the next release, not on every merge. To release,
-the maintainer bumps the version in `package.json` and publishes a GitHub release
-named `vX.Y.Z`. The [release workflow](.github/workflows/release.yml) then runs
-the tests, publishes that version to npm with provenance, and moves the `v1` tag.
+the maintainer bumps the version in `package.json`, moves the Unreleased entries in
+`CHANGELOG.md` under the new version, and publishes a GitHub release named
+`vX.Y.Z`. The [release workflow](.github/workflows/release.yml) then runs the
+tests, publishes that version to npm with provenance, and moves the `v1` tag.

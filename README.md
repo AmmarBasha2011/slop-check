@@ -167,7 +167,9 @@ slop-check checks these languages and file types:
 A few rules need to understand the code itself. `empty-catch` knows
 `catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C# and PHP, plus Python
 `except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape` covers
-TypeScript and Python. Files in other languages are skipped.
+TypeScript and Python. `debug-leftover` also knows Rust `dbg!`, Ruby `binding.pry`,
+`binding.irb` and `byebug`, and PHP `var_dump`, `dd` and `dump`, each only in its
+own language. Files in other languages are skipped.
 
 ## Quiet on human code
 
@@ -315,8 +317,9 @@ Thank you to everyone who has made slop-check better:
 [Haseem Ajaz](https://github.com/haseemajaz),
 [Subhash](https://github.com/kr-subh),
 [Prakash Chand Jain](https://github.com/Prakash-codeMaker),
-[JELLY](https://github.com/chenxiaokeng666-prog) and
-[Rishav Raj](https://github.com/rishav-raj-genx).
+[JELLY](https://github.com/chenxiaokeng666-prog),
+[Rishav Raj](https://github.com/rishav-raj-genx) and
+[Tejas Dadhich](https://github.com/Tejaa11).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
