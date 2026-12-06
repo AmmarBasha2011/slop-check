@@ -14,6 +14,15 @@ test('no findings scores 0', () => {
   assert.deepEqual(scoreFindings([], 0), { score: 0, points: 0, label: 'Hand-written', color: 'brightgreen' });
 });
 
+test('a finding on a large change scores at least 1', () => {
+  assert.equal(scoreFindings([finding('empty-catch', 1, 'a.js')], 1000).score, 1);
+  assert.equal(scoreFindings([finding('empty-catch', 1, 'a.js')], 302).score, 1);
+});
+
+test('no findings on a large change still scores 0', () => {
+  assert.equal(scoreFindings([], 302).score, 0);
+});
+
 test('one high finding over 100 lines scores 5', () => {
   const result = scoreFindings([finding('empty-catch', 5, 'a.js')], 100);
   assert.deepEqual(result, { score: 5, points: 5, label: 'Mostly human', color: 'green' });
