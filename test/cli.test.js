@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -174,4 +174,36 @@ test('an unexpected crash exits 2 and still prints its stack trace', (t) => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /ENOENT/);
   assert.match(result.stderr, /at readVersion/);
+});
+
+// Runs slop-check on a large report and closes the pipe after the first chunk,
+// like `slop-check ... | head -1`. Resolves to the exit code and stderr.
+async function runWithClosedPipe(t, extraArgs) {
+  const dir = makeRepo(t);
+  // Enough output that the report is still being written after the reader leaves.
+  commitFile(dir, 'big.js', 'try {\n  run();\n} catch (e) {}\n'.repeat(3000));
+
+  const child = spawn(process.execPath, [BIN, '--all', '--json', ...extraArgs], { cwd: dir });
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk;
+  });
+  child.stdout.once('data', () => child.stdout.destroy());
+  const code = await new Promise((resolve) => child.on('close', resolve));
+  return { code, stderr };
+}
+
+test('a closed stdout pipe ends the run quietly with exit 0', async (t) => {
+  const { code, stderr } = await runWithClosedPipe(t, []);
+
+  assert.equal(code, 0);
+  assert.equal(stderr, '');
+});
+
+test('a closed stdout pipe keeps exit 1 when the score is above --max-score', async (t) => {
+  const { code, stderr } = await runWithClosedPipe(t, ['--max-score', '0']);
+
+  assert.equal(code, 1);
+  assert.equal(stderr, '');
 });
