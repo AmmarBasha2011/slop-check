@@ -5,6 +5,7 @@
 [![npm](https://img.shields.io/npm/v/@tisankan/slop-check)](https://www.npmjs.com/package/@tisankan/slop-check)
 [![marketplace](https://img.shields.io/badge/marketplace-slop--check-blue?logo=github)](https://github.com/marketplace/actions/slop-check)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![sponsor](https://img.shields.io/badge/sponsor-tisankanj-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/tisankanj)
 
 **Catch AI slop in your diff before your reviewer does.**
 
@@ -50,7 +51,9 @@ Commit message: `feat: supercharge user caching`. <!-- slop-check-ignore -->
 
 </details>
 
-If slop-check is useful to you, a star helps other developers find it.
+If slop-check is useful to you, a star helps other developers find it. To support the
+work, you can sponsor it on [GitHub Sponsors](https://github.com/sponsors/tisankanj)
+or [Buy Me a Coffee](https://buymeacoffee.com/tisankanj).
 
 ## Try it
 
