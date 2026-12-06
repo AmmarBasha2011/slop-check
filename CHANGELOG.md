@@ -9,6 +9,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 - The action documents its score limit fallback and reports where the active limit came from.
 - The README pre-commit example sets a score limit so the hook can block commits.
+- A closed stdout pipe, such as `slop-check --all | head -1`, now ends the run with exit 0
+  instead of a stack trace and exit 1 ([#85](https://github.com/tisankanj/slop-check/issues/85)).
 
 ## [1.3.0] - 2026-12-06
 
