@@ -10,6 +10,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 - An unknown top-level key in `.slopcheckrc.json`, such as `maxscore` or `ignores`, now gives a
   warning, with a "Did you mean" hint when it is close to a real key
   ([#87](https://github.com/tisankanj/slop-check/issues/87)).
+- A run that fails `--max-score` now says why, with a line such as
+  `Score 25 is above the limit of 3.`, and the JSON report gets `maxScore` and `passed`.
 
 ### Fixed
 
