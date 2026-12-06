@@ -7,6 +7,7 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- A workflow adds the author of each merged pull request to the README contributors list, once.
 - `debug-leftover` flags Rust `dbg!`, Ruby `binding.pry`, `binding.irb` and `byebug`, and PHP
   `var_dump`, `dd` and `dump`, each only in its own language
   ([#28](https://github.com/tisankanj/slop-check/pull/28), [@Tejaa11](https://github.com/Tejaa11)).

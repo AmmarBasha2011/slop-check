@@ -76,6 +76,8 @@ its own tool.
 ## Releases
 
 Add your change under [Unreleased](CHANGELOG.md#unreleased) in each pull request.
+You do not need to add yourself to the README: after your pull request merges,
+a workflow adds your name to the contributors list.
 
 Merged changes reach npm with the next release, not on every merge. To release,
 the maintainer bumps the version in `package.json`, moves the Unreleased entries in

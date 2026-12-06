@@ -1,0 +1,68 @@
+name: contributors
+
+# When a pull request merges into main, add its author to the README
+# contributors list if they are not there yet. It can also run by hand
+# for one login, for example to fill in someone who was missed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      login:
+        description: GitHub login to add
+        required: true
+
+permissions:
+  contents: read
+
+# Two merges close together must not push over each other.
+concurrency:
+  group: contributors
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Find the pull request author
+        id: author
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          INPUT_LOGIN: ${{ inputs.login }}
+        run: |
+          LOGIN="$INPUT_LOGIN"
+          if [ -z "$LOGIN" ]; then
+            # A direct push has no merged pull request, so LOGIN stays empty.
+            LOGIN=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null)][0].user | select(.type == "User") | .login')
+          fi
+          case "$LOGIN" in
+            *[!A-Za-z0-9-]*)
+              echo "::error::\"$LOGIN\" is not a GitHub login."
+              exit 1
+              ;;
+          esac
+          echo "login=$LOGIN" >> "$GITHUB_OUTPUT"
+      - name: Add them to the README
+        if: steps.author.outputs.login != '' && steps.author.outputs.login != github.repository_owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOGIN: ${{ steps.author.outputs.login }}
+        run: |
+          NAME=$(gh api "users/$LOGIN" --jq '.name // ""')
+          NAME="$NAME" node .github/scripts/add-contributor.js
+          if git diff --quiet README.md; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "docs: add $LOGIN to the readme contributors" README.md
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
