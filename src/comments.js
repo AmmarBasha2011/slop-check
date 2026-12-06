@@ -37,8 +37,14 @@ function findInlineMarker(text, marker) {
 export function getComment(text, style) {
   const trimmed = text.trimStart();
 
-  if (style === 'slash' && (trimmed.startsWith('/*') || trimmed.startsWith('*'))) {
-    return cleanBlockComment(trimmed);
+  if (style === 'slash') {
+    const endTrimmed = trimmed.trimEnd();
+    if (endTrimmed.startsWith('{/*') && endTrimmed.endsWith('*/}')) {
+      return cleanBlockComment(endTrimmed.slice(1, -1).trim());
+    }
+    if (trimmed.startsWith('/*') || trimmed.startsWith('*')) {
+      return cleanBlockComment(trimmed);
+    }
   }
   if (style === 'hash' && trimmed.startsWith('#!')) {
     return null;

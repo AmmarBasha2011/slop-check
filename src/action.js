@@ -21,7 +21,7 @@ function readInputs(env) {
   const maxScoreText = (env['INPUT_MAX-SCORE'] || '').trim();
   return {
     maxScore: maxScoreText === '' ? null : Number(maxScoreText),
-    comment: (env.INPUT_COMMENT || 'true').trim() !== 'false',
+    comment: (env.INPUT_COMMENT || 'true').trim().toLowerCase() !== 'false',
     annotations: (env.INPUT_ANNOTATIONS || 'true').trim().toLowerCase() !== 'false',
     token: env['INPUT_GITHUB-TOKEN'] || '',
   };
@@ -236,7 +236,8 @@ export async function runAction({ env, fetchFn, cwd }) {
     appendFileSync(env.GITHUB_STEP_SUMMARY, report);
   }
   if (env.GITHUB_OUTPUT) {
-    appendFileSync(env.GITHUB_OUTPUT, `score=${result.score}\n`);
+    const outputs = [`score=${result.score}`, `findings=${result.findings.length}`, `label=${result.label}`];
+    appendFileSync(env.GITHUB_OUTPUT, `${outputs.join('\n')}\n`);
   }
 
   const prNumber = event.pull_request ? event.pull_request.number : null;

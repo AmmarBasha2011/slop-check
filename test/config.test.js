@@ -20,6 +20,20 @@ test('matchGlob handles ** * and ?', () => {
   assert.equal(matchGlob('src/?.js', 'src/ab.js'), false);
   assert.equal(matchGlob('dist/**', 'src/dist.js'), false);
 });
+test('folder ignore patterns work with common path formats', () => {
+  assert.equal(matchGlob('docs', 'docs/x.js'), true);
+  assert.equal(matchGlob('docs/', 'docs/x.js'), true);
+  assert.equal(matchGlob('./docs/**', 'docs/x.js'), true);
+  assert.equal(matchGlob('/docs/**', 'docs/x.js'), true);
+  assert.equal(matchGlob('docs', 'docs'), true);
+  assert.equal(matchGlob('docs', 'packages/docs'), true);
+});
+test('existing ignore patterns continue to work', () => {
+  assert.equal(matchGlob('*.generated.ts', 'src/app.generated.ts'), true);
+  assert.equal(matchGlob('docs/legacy/**', 'docs/legacy/old.js'), true);
+  assert.equal(matchGlob('*.generated.ts', 'src/nested/app.generated.ts'), true);
+  assert.equal(matchGlob('*.lock', 'deep/folder.lock/file.js'), false);
+});
 
 test('a pattern without a slash matches the file name at any depth', () => {
   assert.equal(matchGlob('*.lock', 'deep/Cargo.lock'), true);

@@ -20,6 +20,8 @@ test('finds block comment lines', () => {
   assert.equal(getComment(' * hi', 'slash'), 'hi');
   assert.equal(getComment('/* hi */', 'slash'), 'hi');
   assert.equal(getComment('/** hi', 'slash'), 'hi');
+  assert.equal(getComment('{/* Header */}', 'slash'), 'Header');
+  assert.equal(getComment('  {/* ... existing code ... */}  ', 'slash'), '... existing code ...');
 });
 
 test('finds hash comments and ignores # inside strings', () => {
