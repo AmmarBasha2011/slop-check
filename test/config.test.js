@@ -117,3 +117,31 @@ test('generated files are ignored by default', (t) => {
   assert.equal(isIgnored('src/client.gen.ts', config), true);
   assert.equal(isIgnored('src/api.generated.ts', config), true);
 });
+
+test('a wrong-case top-level key gives a warning that names the right key', (t) => {
+  const config = loadConfig(dirWithConfig(t, '{ "maxscore": 0 }'));
+  assert.deepEqual(config.warnings, ['unknown key "maxscore" in .slopcheckrc.json. Did you mean "maxScore"?']);
+  assert.equal(config.maxScore, null);
+});
+
+test('a misspelled top-level key gets the closest known key as a suggestion', (t) => {
+  const config = loadConfig(dirWithConfig(t, '{ "ignores": ["a.js"], "rule": { "em-dash": "on" } }'));
+  assert.deepEqual(config.warnings, [
+    'unknown key "ignores" in .slopcheckrc.json. Did you mean "ignore"?',
+    'unknown key "rule" in .slopcheckrc.json. Did you mean "rules"?',
+  ]);
+  assert.deepEqual(config.ignore, []);
+  assert.deepEqual(config.rules, {});
+});
+
+test('a made-up top-level key gives a warning without a suggestion', (t) => {
+  const config = loadConfig(dirWithConfig(t, '{ "colour": "red" }'));
+  assert.deepEqual(config.warnings, ['unknown key "colour" in .slopcheckrc.json']);
+});
+
+test('known keys and $schema give no warnings', (t) => {
+  const content = '{ "$schema": "https://example.com/schema.json", "rules": { "em-dash": "on" }, "ignore": ["a.js"], "maxScore": 10 }';
+  const config = loadConfig(dirWithConfig(t, content));
+  assert.deepEqual(config.warnings, []);
+  assert.equal(config.maxScore, 10);
+});
