@@ -128,14 +128,15 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 
 | Input | Default | What it does |
 | --- | --- | --- |
-| `max-score` | empty | Fail the job when the score is above this number. Empty never fails. |
-| `comment` | `true` | Post one PR comment and update it on every push. |
+| `max-score` | empty | Fail the job when the score is above this whole number from 0 to 100. Empty never fails. |
+| `comment` | `true` | Post one PR comment and update it on every push. `false`, in any case, turns it off. |
 | `annotations` | `true` | Show findings as inline annotations on the diff. |
 | `github-token` | `github.token` | Token used for the comment. |
 
 Outputs: `score`, `findings` (the number of findings) and `label` (for example
-`Mostly human`). Pull requests from forks get a read-only token, so they get the
-job summary but no comment.
+`Mostly human`). Give the step an `id`, such as `id: slop`, to read them in later
+steps as `${{ steps.slop.outputs.score }}`. Pull requests from forks get a
+read-only token, so they get the job summary but no comment.
 
 ## Rules: what slop-check flags
 
@@ -209,6 +210,9 @@ Optional `.slopcheckrc.json` in the repo root. Command line flags win over it.
 `docs` or `docs/` to ignore a folder and its contents, or explicit patterns
 such as `./docs/**` and `/docs/**`. A pattern without a slash matches that name
 at any depth.
+
+On the command line, `--ignore <glob>` adds a pattern on top of this list. Repeat
+it to add more: `npx @tisankan/slop-check --ignore docs --ignore "**/*.generated.ts"`.
 
 Dependencies, build output, lockfiles and minified files are skipped already.
 Add `slop-check-ignore` anywhere on a line to skip that line.
