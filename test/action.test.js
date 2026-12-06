@@ -422,3 +422,35 @@ test('the token login request also has a timeout', async (t) => {
   const userCall = calls.find((call) => call.url.endsWith('/user'));
   assert.ok(userCall.signal instanceof AbortSignal);
 });
+
+test('rejects invalid boolean values for comment and annotations', async (t) => {
+  for (const [envKey, inputName, badValue] of [
+    ['INPUT_COMMENT', 'comment', 'no'],
+    ['INPUT_ANNOTATIONS', 'annotations', 'fasle'],
+  ]) {
+    const { repo, env } = setup(t, { inputs: { [envKey]: badValue } });
+    const { calls, fetchFn } = fakeFetch([]);
+    const { output, result } = await captureStdout(() => runAction({ env, fetchFn, cwd: repo }));
+    assert.deepEqual(result, { score: null, failed: true });
+    assert.match(output, new RegExp(`::error::slop-check: ${inputName} must be true or false`));
+    assert.equal(calls.length, 0);
+  }
+});
+
+test('accepts trimmed case-insensitive true, false, and empty defaults for comment and annotations', async (t) => {
+  const { repo, env } = setup(t, {
+    inputs: { INPUT_COMMENT: ' FALSE ', INPUT_ANNOTATIONS: '  True  ' },
+  });
+  const { calls, fetchFn } = fakeFetch([]);
+  const { output, result } = await captureStdout(() => runAction({ env, fetchFn, cwd: repo }));
+  assert.deepEqual(result, { score: 25, failed: false });
+  assert.equal(calls.length, 0);
+  assert.match(output, /^::warning file=b\.js,line=3,title=empty-catch::/m);
+
+  const emptyCase = setup(t, { inputs: { INPUT_COMMENT: '', INPUT_ANNOTATIONS: '' } });
+  const emptyFetch = fakeFetch([{ status: 200, json: [] }, { status: 201, json: {} }]);
+  const emptyRun = await captureStdout(() => runAction({ env: emptyCase.env, fetchFn: emptyFetch.fetchFn, cwd: emptyCase.repo }));
+  assert.deepEqual(emptyRun.result, { score: 25, failed: false });
+  assert.equal(emptyFetch.calls.length, 2);
+  assert.match(emptyRun.output, /^::warning file=b\.js,line=3,title=empty-catch::/m);
+});
