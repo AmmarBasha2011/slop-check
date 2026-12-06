@@ -9,7 +9,8 @@
   "files": [
     "bin",
     "src",
-    "action.yml",
+    "!src/action.js",
+    "!src/action-main.js",
     "README.md",
     "LICENSE"
   ],
