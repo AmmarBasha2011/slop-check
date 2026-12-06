@@ -151,7 +151,8 @@ function main() {
 // on stdout, so the try/catch below never sees it.
 process.stdout.on('error', (error) => {
   if (error.code === 'EPIPE') {
-    process.exit(0);
+    // Keep the code main() already set, so a score above --max-score still exits 1.
+    process.exit();
   }
   process.stderr.write(`${error.stack ?? error}\n`);
   process.exit(2);
