@@ -227,7 +227,7 @@ To use slop-check with the [pre-commit](https://pre-commit.com) framework, add t
 ```yaml
 repos:
   - repo: https://github.com/tisankanj/slop-check
-    rev: v1.2.0
+    rev: v1.3.0
     hooks:
       - id: slop-check
 ```

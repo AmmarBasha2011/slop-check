@@ -5,6 +5,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
 ### Added
 
 - `debug-leftover` flags Python `print(f"{x=}")` and `print` calls whose text says
@@ -27,7 +29,7 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 - The npm package leaves out `action.yml`, `src/action.js` and `src/action-main.js`, the GitHub
   Action code the CLI never loads
-  ([#55](https://github.com/tisankanj/slop-check/issues/55)).
+  ([#66](https://github.com/tisankanj/slop-check/pull/66), [@AmmarBasha2011](https://github.com/AmmarBasha2011)).
 - The README links to the Action's GitHub Marketplace listing, updates contributor credits, and
   invites readers to star the repository.
 - The README explains how to run slop-check, documents supported languages and language-specific
@@ -111,7 +113,8 @@ for all three changes.
   configuration, and `slop-check-ignore` comments.
 - Published the dependency-free CLI as `@tisankan/slop-check` for Node.js 20 or later.
 
-[Unreleased]: https://github.com/tisankanj/slop-check/compare/v1.2.0...main
+[Unreleased]: https://github.com/tisankanj/slop-check/compare/v1.3.0...main
+[1.3.0]: https://github.com/tisankanj/slop-check/releases/tag/v1.3.0
 [1.2.0]: https://github.com/tisankanj/slop-check/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tisankanj/slop-check/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tisankanj/slop-check/releases/tag/v1.0.0
