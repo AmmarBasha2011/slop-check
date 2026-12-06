@@ -237,15 +237,13 @@ fixtures and `docs/rules.md` are full of slop on purpose, so
 
 ## Contributors
 
-Thank you to everyone who has made slop-check better.
-
-| | Contributor | What they built |
-| --- | --- | --- |
-| <img src="https://avatars.githubusercontent.com/u/169501444?s=40&v=4" width="40" height="40" alt="" /> | [Dillon](https://github.com/flipcyde101) | Go and Ruby support in `empty-catch` ([#5](https://github.com/tisankanj/slop-check/pull/5), [#7](https://github.com/tisankanj/slop-check/pull/7)), inline annotations on the PR diff ([#8](https://github.com/tisankanj/slop-check/pull/8)), comment pagination ([#6](https://github.com/tisankanj/slop-check/pull/6)), and a check that the Action only edits its own comment ([#19](https://github.com/tisankanj/slop-check/pull/19)) |
-| <img src="https://avatars.githubusercontent.com/u/41672065?s=40&v=4" width="40" height="40" alt="" /> | [Haseem Ajaz](https://github.com/haseemajaz) | An unexpected crash now exits 2 and keeps its stack trace ([#17](https://github.com/tisankanj/slop-check/pull/17)) |
-| <img src="https://avatars.githubusercontent.com/u/230871912?s=40&v=4" width="40" height="40" alt="" /> | [Subhash](https://github.com/kr-subh) | A timeout on every GitHub API call the Action makes ([#18](https://github.com/tisankanj/slop-check/pull/18)) |
-| <img src="https://avatars.githubusercontent.com/u/192812176?s=40&v=4" width="40" height="40" alt="" /> | [Prakash Chand Jain](https://github.com/Prakash-codeMaker) | Support for the pre-commit framework ([#20](https://github.com/tisankanj/slop-check/pull/20)) |
-| <img src="https://avatars.githubusercontent.com/u/285746894?s=40&v=4" width="40" height="40" alt="" /> | [JELLY](https://github.com/chenxiaokeng666-prog) | Tests now remove the temporary git repos they create ([#26](https://github.com/tisankanj/slop-check/pull/26)) |
+Thank you to everyone who has made slop-check better:
+[Dillon](https://github.com/flipcyde101),
+[Haseem Ajaz](https://github.com/haseemajaz),
+[Subhash](https://github.com/kr-subh),
+[Prakash Chand Jain](https://github.com/Prakash-codeMaker),
+[JELLY](https://github.com/chenxiaokeng666-prog) and
+[Rishav Raj](https://github.com/rishav-raj-genx).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 
