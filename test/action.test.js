@@ -249,6 +249,14 @@ test('maxScore from .slopcheckrc.json is used when the input is empty', async (t
   const { result, output } = await captureStdout(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
   assert.equal(result.failed, true);
   assert.match(output, /::warning::slop-check: unknown rule "nope"/);
+  assert.ok(output.includes("max-score 10 (from .slopcheckrc.json)"));
+});
+
+test('max-score input takes precedence over the project configuration', async (t) => {
+  const { repo, env } = setup(t, { inputs: { 'INPUT_MAX-SCORE': '30', INPUT_COMMENT: 'false' } });
+  commitFile(repo, '.slopcheckrc.json', '{ "maxScore": 10 }');
+  const result = await quietly(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
+  assert.deepEqual(result, { score: 25, failed: false });
 });
 
 test('push after a force push falls back to the default base', async (t) => {
