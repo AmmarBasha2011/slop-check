@@ -11,6 +11,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 - The README pre-commit example sets a score limit so the hook can block commits.
 - A closed stdout pipe, such as `slop-check --all | head -1`, now ends the run with exit 0
   instead of a stack trace and exit 1 ([#85](https://github.com/tisankanj/slop-check/issues/85)).
+- The README explains that pre-commit hides a passing hook's output and shows where `verbose: true` goes.
+- Read `.slopcheckrc.json` files saved with a UTF-8 byte order mark.
+- The action fails with a clear message when `comment` or `annotations` is not `true` or `false`.
 
 ## [1.3.0] - 2026-12-06
 
