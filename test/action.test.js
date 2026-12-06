@@ -162,6 +162,15 @@ test('comment: false makes no requests', async (t) => {
   assert.equal(calls.length, 0);
 });
 
+test("comment: 'False' and 'FALSE' make no requests", async (t) => {
+  for (const value of ['False', 'FALSE']) {
+    const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: value } });
+    const { calls, fetchFn } = fakeFetch([]);
+    await quietly(() => runAction({ env, fetchFn, cwd: repo }));
+    assert.equal(calls.length, 0, value);
+  }
+});
+
 test('a score above max-score fails', async (t) => {
   const { repo, env } = setup(t, { inputs: { 'INPUT_MAX-SCORE': '10', INPUT_COMMENT: 'false' } });
   const result = await quietly(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
@@ -297,6 +306,12 @@ test('prints inline warning annotations for file findings by default', async (t)
 
 test('annotations: false suppresses inline annotations', async (t) => {
   const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'false', INPUT_ANNOTATIONS: 'false' } });
+  const { output } = await captureStdout(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
+  assert.doesNotMatch(output, /^::warning file=/m);
+});
+
+test("annotations: 'False' suppresses inline annotations", async (t) => {
+  const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'false', INPUT_ANNOTATIONS: 'False' } });
   const { output } = await captureStdout(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
   assert.doesNotMatch(output, /^::warning file=/m);
 });
