@@ -25,6 +25,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- The Action turns the PR comment off for `comment: False` and `comment: FALSE`, not
+  just `comment: false`, so `comment` and `annotations` are read the same way
+  ([#41](https://github.com/tisankanj/slop-check/issues/41)).
 - The CLI rejects a base ref supplied with `--staged` or `--all` and exits with code 2
   ([#27](https://github.com/tisankanj/slop-check/pull/27),
   [@rishav-raj-genx](https://github.com/rishav-raj-genx)).
