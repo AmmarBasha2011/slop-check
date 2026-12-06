@@ -44,6 +44,8 @@ Commit message: `feat: supercharge user caching`. <!-- slop-check-ignore -->
 
 </details>
 
+If slop-check is useful to you, a star helps other developers find it.
+
 ## Try it
 
 Run it inside any git repo, on any branch. No config, no dependencies, no API keys.
@@ -246,6 +248,7 @@ Thank you to everyone who has made slop-check better:
 [Rishav Raj](https://github.com/rishav-raj-genx).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
+If you have already contributed, starring the repo also helps other developers find it.
 
 ## License
 
