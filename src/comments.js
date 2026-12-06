@@ -9,10 +9,69 @@ function cleanBlockComment(text) {
   return text.replace(/^\/\*+/, '').replace(/^\*+/, '').replace(/\*\/\s*$/, '').trim();
 }
 
+function isRegexStart(text, index) {
+  let previous = index - 1;
+
+  while (previous >= 0 && /\s/.test(text[previous])) {
+    previous -= 1;
+  }
+
+  if (previous < 0) {
+    return true;
+  }
+
+  if (['=', '(', ',', ':'].includes(text[previous])) {
+    return true;
+  }
+
+  const previousWord = text
+    .slice(0, previous + 1)
+    .match(/[A-Za-z_$][\w$]*$/)?.[0];
+
+  if (previousWord !== 'return') {
+    return false;
+  }
+
+  const beforeWord = previous - previousWord.length;
+
+  return beforeWord < 0 || !/[\w$.]/.test(text[beforeWord]);
+}
+
+function skipRegexLiteral(text, start) {
+  let inCharacterClass = false;
+
+  for (let i = start + 1; i < text.length; i += 1) {
+    const char = text[i];
+
+    if (char === '\\') {
+      i += 1;
+      continue;
+    }
+
+    if (char === '[') {
+      inCharacterClass = true;
+      continue;
+    }
+
+    if (char === ']') {
+      inCharacterClass = false;
+      continue;
+    }
+
+    if (char === '/' && !inCharacterClass) {
+      return i;
+    }
+  }
+
+  return -1;
+}
+
 function findInlineMarker(text, marker) {
   let quote = null;
+
   for (let i = 0; i < text.length; i += 1) {
     const char = text[i];
+
     if (quote) {
       if (char === '\\') {
         i += 1;
@@ -21,16 +80,28 @@ function findInlineMarker(text, marker) {
       }
       continue;
     }
+
     if (QUOTES.includes(char)) {
       quote = char;
       continue;
     }
+
     const startsHere = text.startsWith(marker, i);
     const afterSpace = i === 0 || text[i - 1] === ' ' || text[i - 1] === '\t';
+
     if (startsHere && afterSpace) {
       return i;
     }
+
+    if (marker === '//' && char === '/' && isRegexStart(text, i)) {
+      const regexEnd = skipRegexLiteral(text, i);
+
+      if (regexEnd !== -1) {
+        i = regexEnd;
+      }
+    }
   }
+
   return -1;
 }
 
