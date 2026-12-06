@@ -26,6 +26,9 @@ const DEBUG_OUTPUT = [
 ];
 
 const DEBUG_BY_EXTENSION = {
+  // Python debug prints live inside string literals: the f-string `=` form
+  // (`f"{x=}"`) and words such as `here` or `debug` in the printed text.
+  py: /\bprint\s*\(\s*(?:f["'][^"']*\{[A-Za-z_][\w.]*(![rs])?\s*=\s*(?::[^}]*)?\}|f?(["'])[^"']*(?:\bdebug\b|\bhere\b|\btesting\b|\btest\b|>>>))/i,
   rs: /\bdbg!\s*[(\[{]/,
   rb: /(?:^|[;\s])(?:binding\.(?:pry|irb)|byebug)(?=\s*(?:$|;|#|if\b|unless\b))/,
   php: /(?<!\bfunction\s+)(?<![\w$>:])\b(?:var_dump|dd|dump)\s*\(/i,
@@ -322,6 +325,12 @@ export const RULES = [
       const pattern = DEBUG_BY_EXTENSION[ctx.file.extension];
       if (!pattern) {
         return false;
+      }
+      // Python debug prints live inside string literals, so the pattern reads
+      // the raw line with only the trailing comment removed. Blanked-out
+      // strings would hide the `=` in `f"{x=}"` and the words in `print("here")`.
+      if (ctx.file.extension === 'py') {
+        return pattern.test(ctx.text.split('#')[0]);
       }
       const code = withoutStrings(ctx.text).split(ctx.file.extension === 'rb' ? '#' : '//')[0];
       return pattern.test(code);

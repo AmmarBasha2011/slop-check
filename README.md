@@ -140,7 +140,7 @@ job summary but no comment.
 | `empty-catch` | high | `catch (e) {}`, `except: pass`, `if err != nil {}` and empty Ruby `rescue` |
 | `placeholder-code` | high | `// ... existing code ...`, `// TODO: implement` |
 | `catch-rethrow` | medium | A catch block that only rethrows |
-| `debug-leftover` | medium | `debugger`, `console.log('user:', user)`, `breakpoint()`, `dbg!`, `binding.pry`, `var_dump()` |
+| `debug-leftover` | medium | `debugger`, `console.log('user:', user)`, `breakpoint()`, `dbg!`, `binding.pry`, `var_dump()`, `print(f"{x=}")` |
 | `type-escape` | medium | `as any`, `: any`, `@ts-ignore`, bare `# type: ignore` |
 | `change-history-comment` | medium | `// Updated to use ...`, `// Added error handling` |
 | `narration-comment` | medium | `// Let me ...`, `// I've added ...`, `// As requested` |
@@ -169,8 +169,8 @@ A few rules need to understand the code itself. `empty-catch` knows
 `catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C# and PHP, plus Python
 `except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape` covers
 TypeScript and Python. `debug-leftover` also knows Rust `dbg!`, Ruby `binding.pry`,
-`binding.irb` and `byebug`, and PHP `var_dump`, `dd` and `dump`, each only in its
-own language. Files in other languages are skipped.
+`binding.irb` and `byebug`, PHP `var_dump`, `dd` and `dump`, and Python
+`print(f"{x=}")` and `print("here")`, each only in its own language. Files in other languages are skipped.
 
 ## Quiet on human code
 

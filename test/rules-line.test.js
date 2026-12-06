@@ -44,9 +44,13 @@ describe('debug-leftover', () => {
     assertFlags('debug-leftover', 'a.js', "console.log('user:', user)");
     assertFlags('debug-leftover', 'a.js', 'console.log("debug", x)');
     assertFlags('debug-leftover', 'a.js', "console.log('here')");
+    assertFlags('debug-leftover', 'a.py', 'print(f"{user=}")');
+    assertFlags('debug-leftover', 'a.py', 'print("here")');
+    assertFlags('debug-leftover', 'a.py', 'print("debug:", user)');
   });
   test('flags language-specific debugging calls only in their own files', () => {
     const cases = {
+      py: ['print(f"{user=}")', 'print("here")', 'print("debug:", user)'],
       rs: ['let item = dbg!(value);'],
       rb: ['binding.pry', 'binding.irb', 'byebug'],
       php: ['var_dump($value);', 'dd($value);', 'dump($value);'],
@@ -54,7 +58,7 @@ describe('debug-leftover', () => {
     for (const [extension, lines] of Object.entries(cases)) {
       for (const line of lines) {
         assertFlags('debug-leftover', 'a.' + extension, line);
-        for (const other of ['js', 'rs', 'rb', 'php'].filter((ext) => ext !== extension)) {
+        for (const other of ['js', 'py', 'rs', 'rb', 'php'].filter((ext) => ext !== extension)) {
           assertClean('debug-leftover', 'a.' + other, line);
         }
       }
@@ -69,6 +73,8 @@ describe('debug-leftover', () => {
   test('leaves real output and tests alone', () => {
     assertClean('debug-leftover', 'a.js', 'console.log(output)');
     assertClean('debug-leftover', 'a.js', "console.log('Saved 3 files')");
+    assertClean('debug-leftover', 'a.py', 'print(result)');
+    assertClean('debug-leftover', 'a.py', 'print(f"Saved {count} files")');
     assertClean('debug-leftover', 'src/a.test.js', 'debugger;');
   });
   test('leaves format strings and doc examples alone (calibration)', () => {

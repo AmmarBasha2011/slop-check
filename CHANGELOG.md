@@ -7,6 +7,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- `debug-leftover` flags Python `print(f"{x=}")` and `print` calls whose text says
+  `debug`, `here`, `test` or `>>>`, such as `print("here")` and `print("debug:", user)`
+  ([#44](https://github.com/tisankanj/slop-check/issues/44)).
 - The Action has `findings` and `label` outputs next to `score`
   ([#51](https://github.com/tisankanj/slop-check/issues/51)).
 - A workflow adds the author of each merged pull request to the README contributors list, once.
