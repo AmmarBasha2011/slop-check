@@ -271,8 +271,10 @@ slop-check [base]          check the current branch against base
 
 Exit codes: `0` done, `1` score above `--max-score`, `2` usage or git error.
 
-`--json` prints `{ score, label, base, mode, files, addedLines, findings }`. Each
-finding has `rule`, `weight`, `message`, and either `file` and `line` or `commit`.
+`--json` prints `{ score, label, maxScore, passed, base, mode, files, addedLines, findings }`.
+`maxScore` is the active score limit (`number` or `null`) and `passed` is `true` when the
+score does not exceed it. Each finding has `rule`, `weight`, `message`, and either `file`
+and `line` or `commit`.
 
 ## FAQ
 

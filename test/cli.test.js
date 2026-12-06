@@ -46,8 +46,13 @@ test('a dirty branch prints the score and exits 0', (t) => {
 });
 
 test('--max-score fails when the score is above it', (t) => {
-  assert.equal(run(makeDirtyBranch(t), ['--max-score', '0']).code, 1);
-  assert.equal(run(makeDirtyBranch(t), ['--max-score', '25']).code, 0);
+  const fail = run(makeDirtyBranch(t), ['--max-score', '0']);
+  assert.equal(fail.code, 1);
+  assert.match(fail.stdout, /Score 25 is above the limit of 0\./);
+
+  const pass = run(makeDirtyBranch(t), ['--max-score', '25']);
+  assert.equal(pass.code, 0);
+  assert.doesNotMatch(pass.stdout, /above the limit/);
 });
 
 test('--max-score only accepts digits', (t) => {
@@ -62,9 +67,24 @@ test('--max-score only accepts digits', (t) => {
 });
 
 test('--json prints parseable JSON', (t) => {
-  const parsed = JSON.parse(run(makeDirtyBranch(t), ['--json']).stdout);
+  const dir = makeDirtyBranch(t);
+  const parsed = JSON.parse(run(dir, ['--json']).stdout);
   assert.equal(parsed.score, 25);
+  assert.equal(parsed.maxScore, null);
+  assert.equal(parsed.passed, true);
   assert.equal(parsed.findings[0].rule, 'empty-catch');
+
+  const failing = run(dir, ['--max-score', '10', '--json']);
+  assert.equal(failing.code, 1);
+  const failJson = JSON.parse(failing.stdout);
+  assert.equal(failJson.maxScore, 10);
+  assert.equal(failJson.passed, false);
+
+  const passing = run(dir, ['--max-score', '25', '--json']);
+  assert.equal(passing.code, 0);
+  const passJson = JSON.parse(passing.stdout);
+  assert.equal(passJson.maxScore, 25);
+  assert.equal(passJson.passed, true);
 });
 
 test('--badge prints only the badge', (t) => {
