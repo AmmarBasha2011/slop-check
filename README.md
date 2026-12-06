@@ -8,10 +8,16 @@
 
 **Catch AI slop in your diff before your reviewer does.**
 
-AI writes code fast, and it leaves things behind: swallowed errors,
+slop-check is a free, zero-dependency linter for the leftovers of AI-generated
+code. AI writes code fast, and it leaves things behind: swallowed errors,
 `// ... existing code ...` pasted from a chat, comments that narrate the edit,
-`as any`, debug logs. slop-check reads only the lines you added, flags those
-leftovers with a one-line reason, and gives the change one number: the slop score.
+`as any`, debug logs. slop-check reads only the lines your git diff adds, flags
+those leftovers with a one-line reason, and gives the change one number: the
+slop score.
+
+Run it as a command line tool, a GitHub Action or a pre-commit hook. It works the
+same whether the code came from Claude Code, Cursor, GitHub Copilot, ChatGPT or a
+person.
 
 ![slop-check output on a 16-line change: 10 findings, slop score 100, Pure slop](docs/demo.png)
 
@@ -89,7 +95,7 @@ The score is slop points per 100 added lines, capped at 100. A high finding is
 worth 5 points, a medium one 3, a low one 1. Changes under 20 lines count as 20,
 so one small slip does not score like a disaster.
 
-## Check every pull request
+## GitHub Action: check every pull request
 
 ```yaml
 # .github/workflows/slop-check.yml
@@ -126,7 +132,7 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 Output: `score`. Pull requests from forks get a read-only token, so they get the
 job summary but no comment.
 
-## Rules
+## Rules: what slop-check flags
 
 | Rule | Weight | Catches |
 | --- | --- | --- |
@@ -146,6 +152,22 @@ job summary but no comment.
 | `ai-attribution` | high | Tool credit lines in commits. **Off by default.** |
 
 Every rule, with bad and good examples: [docs/rules.md](docs/rules.md).
+
+## Supported languages
+
+slop-check checks these languages and file types:
+
+| Comment style | Languages |
+| --- | --- |
+| `//` | JavaScript, TypeScript, Java, Kotlin, Scala, Go, Rust, Swift, Dart, C, C++, C#, PHP, Groovy |
+| `#` | Python, Ruby, Shell (sh, bash, zsh), YAML, TOML, Terraform, R, Perl, Elixir, Dockerfile |
+| `--` | SQL, Lua, Haskell |
+| Text | Markdown, MDX and plain text, checked for buzzwords only |
+
+A few rules need to understand the code itself. `empty-catch` knows
+`catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C# and PHP, plus Python
+`except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape` covers
+TypeScript and Python. Files in other languages are skipped.
 
 ## Quiet on human code
 
@@ -180,14 +202,14 @@ Optional `.slopcheckrc.json` in the repo root. Command line flags win over it.
 minified files are skipped already. Add `slop-check-ignore` anywhere on a line to
 skip that line.
 
-## Git hook
+## Git pre-commit hook
 
 ```bash
 # .git/hooks/pre-commit
 npx --yes @tisankan/slop-check --staged --max-score 30
 ```
 
-## pre-commit
+## pre-commit framework
 
 To use slop-check with the [pre-commit](https://pre-commit.com) framework, add this to `.pre-commit-config.yaml`:
 
@@ -220,6 +242,55 @@ Exit codes: `0` done, `1` score above `--max-score`, `2` usage or git error.
 
 `--json` prints `{ score, label, base, mode, files, addedLines, findings }`. Each
 finding has `rule`, `weight`, `message`, and either `file` and `line` or `commit`.
+
+## FAQ
+
+### What is AI slop in code?
+
+AI slop is what unreviewed AI-generated code leaves behind: empty catch blocks
+that hide errors, `// ... existing code ...` placeholders, debug logs, `as any`
+casts, and comments that talk about the edit instead of explaining the code. Each
+one is small, but a reviewer has to find and remove every one.
+
+### Does slop-check detect AI-generated code?
+
+No. It does not guess who wrote a line. It flags leftovers a reviewer would ask
+you to remove, whether a person or a tool typed them.
+
+### Does it work with Claude Code, Cursor, GitHub Copilot and ChatGPT?
+
+Yes. slop-check reads your git diff, so it works with any editor and any coding
+assistant. Run it after an AI session, in a git hook, or on every pull request.
+
+### Which languages does slop-check support?
+
+JavaScript, TypeScript, Python, Go, Java, Kotlin, Ruby, Rust, C#, PHP, Swift and
+16 more languages and file types, plus Markdown. The full list is in
+[Supported languages](#supported-languages).
+
+### How is slop-check different from ESLint?
+
+ESLint checks JavaScript and TypeScript files for style and correctness.
+slop-check looks only at the lines a change adds, works across many languages
+with one config, and looks for the leftovers of AI-assisted edits. It gives the
+change one score you can gate a pull request on. Use it next to ESLint, not
+instead of it.
+
+### Can I fail a pull request when the slop score is too high?
+
+Yes. Set `max-score` in the GitHub Action, or pass `--max-score` on the command
+line. The check fails when the score is above that number.
+
+### Does slop-check send my code anywhere?
+
+No. The command line tool runs on your machine and makes no network calls. The
+GitHub Action calls only the GitHub API, to post and update its pull request
+comment.
+
+### Is slop-check free?
+
+Yes. It is open source under the MIT license, with no account, API key or paid
+plan.
 
 ## Contributing
 
