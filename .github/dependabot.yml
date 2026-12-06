@@ -1,0 +1,13 @@
+# Keep the actions the workflows use up to date. slop-check has no npm
+# dependencies, so GitHub Actions is the only ecosystem to watch.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

@@ -1,6 +1,9 @@
 # Contributing to slop-check
 
-Thanks for helping. The most useful things you can send, in order:
+Thanks for helping. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and
+report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+The most useful things you can send, in order:
 
 1. **A false positive.** slop-check flagged a line a careful person wrote on
    purpose. This is the bug that matters most, because one silly finding is
