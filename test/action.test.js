@@ -61,7 +61,16 @@ test('pull_request uses the PR base sha and writes summary and output', async (t
   assert.match(summary, /Slop score: 25\/100/);
   assert.match(summary, /empty-catch/);
   assert.ok(summary.includes(baseSha.slice(0, 7)));
-  assert.equal(readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'score=25\n');
+  assert.equal(readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'score=25\nfindings=1\nlabel=Needs a once-over\n');
+});
+
+test('the findings output counts every finding', async (t) => {
+  const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'false' } });
+  commitFile(repo, 'c.js', 'debugger;\n');
+  await quietly(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
+  const output = readFileSync(env.GITHUB_OUTPUT, 'utf8');
+  assert.match(output, /^findings=2$/m);
+  assert.match(output, /^label=.+$/m);
 });
 
 test('creates a marked comment when none exists', async (t) => {
@@ -259,7 +268,7 @@ test('the action entry runs even when its path goes through a symlink', (t) => {
     env: { ...process.env, ...env, GITHUB_WORKSPACE: repo },
     encoding: 'utf8',
   });
-  assert.equal(readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'score=25\n');
+  assert.equal(readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'score=25\nfindings=1\nlabel=Needs a once-over\n');
 });
 
 for (const scenario of ['found', 'missing', 'rate limited', 'foreign host', 'cycle', 'repository id path']) {
