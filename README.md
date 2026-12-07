@@ -365,8 +365,9 @@ Thank you to everyone who has made slop-check better:
 [Panda](https://github.com/PandaHUN777),
 [Mrityunjay Tiwari](https://github.com/mrityunjay5004),
 [Rachita Laad](https://github.com/RACHITALAAD),
-[MOHAMED NDOUMGHAR](https://github.com/mndoumghar) and
-[RyZe](https://github.com/ryzetv7505).
+[MOHAMED NDOUMGHAR](https://github.com/mndoumghar),
+[RyZe](https://github.com/ryzetv7505) and
+[Belal Embaby](https://github.com/Bembaby).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
