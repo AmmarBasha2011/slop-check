@@ -56,12 +56,16 @@ export function commitExists(cwd, sha) {
   return refExists(cwd, sha);
 }
 
+export function isShallowRepository(cwd) {
+  return git(['rev-parse', '--is-shallow-repository'], cwd).trim() === 'true';
+}
+
 // merge-base fails in a shallow clone when history stops before the fork point.
 function mergeBase(cwd, ref) {
   try {
     return git(['merge-base', 'HEAD', ref], cwd).trim();
   } catch (error) {
-    if (git(['rev-parse', '--is-shallow-repository'], cwd).trim() === 'true') {
+    if (isShallowRepository(cwd)) {
       throw new SlopCheckError(SHALLOW_HINT);
     }
     throw error;

@@ -266,6 +266,23 @@ test('push after a force push falls back to the default base', async (t) => {
   assert.deepEqual(result, { score: 25, failed: false });
 });
 
+test('a push on a shallow clone with a missing before commit fails with the fetch-depth hint', async (t) => {
+  // The default actions/checkout is shallow, so the commit in `before` is not in the clone.
+  // Falling back to the default base there checked nothing and passed with any max-score (#89).
+  const source = makeDirtyBranch(t);
+  const parentSha = git(source, 'rev-parse', 'HEAD~1').trim();
+  const work = makeTempDir(t, 'slop-check-clone-');
+  git(work, 'clone', '-q', '--depth', '1', `file://${source}`, 'shallow');
+  const clone = join(work, 'shallow');
+  assert.equal(git(clone, 'rev-parse', '--is-shallow-repository').trim(), 'true');
+
+  const event = { before: parentSha, after: 'x' };
+  const { env } = setup(t, { eventName: 'push', event, inputs: { INPUT_COMMENT: 'false' } });
+  const { result, output } = await captureStdout(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: clone }));
+  assert.equal(result.failed, true);
+  assert.match(output, /::error::.*fetch-depth: 0/);
+});
+
 test('file names cannot run workflow commands in the log', async (t) => {
   const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'false' } });
   commitFile(repo, '::error::x.js', 'debugger;\n');
