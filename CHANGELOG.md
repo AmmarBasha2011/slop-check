@@ -15,6 +15,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- On a `push` event, a shallow checkout whose `before` commit is not in the clone now fails with
+  the `fetch-depth: 0` hint instead of falling back to the default base and passing without
+  checking anything. A force push on a full clone still falls back
+  ([#89](https://github.com/tisankanj/slop-check/issues/89)).
 - Ruby rescue and debug checks now cover Rakefiles, Gemfiles, `.rake`, `.gemspec` and `.ru` files.
   PHP debug checks now cover `.phtml` templates ([#114](https://github.com/tisankanj/slop-check/issues/114)).
 

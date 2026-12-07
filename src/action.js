@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { loadConfig } from './config.js';
-import { commitExists, findRepoRoot, SlopCheckError } from './git.js';
+import { commitExists, findRepoRoot, isShallowRepository, SlopCheckError } from './git.js';
 import { formatText } from './report.js';
 import { runCheck } from './run.js';
 import { badgeMarkdown } from './score.js';
@@ -51,9 +51,19 @@ function pickBaseSha(eventName, event, root) {
   if (event.pull_request) {
     return event.pull_request.base.sha;
   }
-  // After a force push the old `before` commit is gone, so use the default base.
-  if (eventName === 'push' && event.before && event.before !== ZERO_SHA && commitExists(root, event.before)) {
-    return event.before;
+  if (eventName === 'push' && event.before && event.before !== ZERO_SHA) {
+    if (commitExists(root, event.before)) {
+      return event.before;
+    }
+    // The commit is missing. In a shallow clone that is the default checkout, and falling back
+    // to the default base would check nothing and pass with any max-score (#89). After a real
+    // force push on a full clone the commit is gone for another reason, and the default base is
+    // the right answer there.
+    if (isShallowRepository(root)) {
+      throw new SlopCheckError(
+        `base commit ${event.before.slice(0, 7)} is not in this clone. Use actions/checkout with fetch-depth: 0.`,
+      );
+    }
   }
   return undefined;
 }
