@@ -88,8 +88,8 @@ const BUZZWORDS = [
 // in human code, so only a named catch or a broad Python except counts.
 const EMPTY_CATCH_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*\}/;
 const CATCH_OPENS_BLOCK = /\bcatch\s*\([^)]*\)\s*\{\s*$/;
-const GO_EMPTY_ERR_SAME_LINE = /\bif\s+err\s*!=\s*nil\s*\{\s*\}/;
-const GO_ERR_OPENS_BLOCK = /\bif\s+err\s*!=\s*nil\s*\{\s*$/;
+const GO_EMPTY_ERR_SAME_LINE = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*\}/;
+const GO_ERR_OPENS_BLOCK = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*$/;
 const BROAD_EXCEPT = String.raw`except(?:\s+(?:Exception|BaseException)(?:\s+as\s+\w+)?)?`;
 const PYTHON_EXCEPT_PASS = new RegExp(String.raw`^\s*${BROAD_EXCEPT}\s*:\s*pass\s*$`);
 const PYTHON_BROAD_EXCEPT_OPENS = new RegExp(String.raw`^\s*${BROAD_EXCEPT}\s*:\s*$`);
