@@ -64,7 +64,10 @@ rescue => e
 end
 ```
 
-Not flagged: `catch {}` without a name, `except ImportError: pass`, and a Ruby
+Not flagged: `catch {}` without a name, a catch whose name says the error is
+dropped on purpose (`_`, `_error`, `ignored`, as in `catch (ignored) {}`,
+`catch (IOException ignored) {}` or `catch (_: IOException) {}`),
+`except ImportError: pass`, and a Ruby
 `rescue` with a specific error class (such as `rescue LoadError`) or a comment
 explaining why the error is ignored. These are usually deliberate choices.
 

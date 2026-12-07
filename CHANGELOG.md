@@ -15,6 +15,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `empty-catch` no longer flags a catch whose name says the error is dropped on purpose: `_`,
+  `_error`, `ignore` or `ignored`, including Java's `catch (IOException ignored)` and Kotlin's
+  `catch (_: IOException)`. `catch (e) {}` is still flagged
+  ([#74](https://github.com/tisankanj/slop-check/issues/74)).
 - On a `push` event, a shallow checkout whose `before` commit is not in the clone now fails with
   the `fetch-depth: 0` hint instead of falling back to the default base and passing without
   checking anything. A force push on a full clone still falls back
