@@ -26,7 +26,7 @@ describe('empty-catch', () => {
     assert.ok(ruleIds('a.go', lines('if err != nil {', '}')).includes('empty-catch'));
         assert.ok(ruleIds('a.go', lines('if err := write(); err != nil {', '}')).includes('empty-catch'));
         assert.ok(ruleIds('a.go', lines('if err := read(); err != nil {}')).includes('empty-catch'));
-    
+  
   });
   test('leaves deliberate ignores alone (calibration)', () => {
     assert.ok(!ruleIds('a.ts', lines('try { a() } catch {}')).includes('empty-catch'));
