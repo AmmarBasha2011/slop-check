@@ -199,7 +199,7 @@ also why AI credit lines in commits are off by default: many teams require them.
 
 ## Config
 
-Optional `.slopcheckrc.json` in the repo root. Command line flags win over it.
+Optional `.slopcheckrc.json` in the repo root. Command line flags win over it. A broken config (bad JSON, a non-object, or an invalid `maxScore`) is a usage error: slop-check exits `2` instead of running with defaults.
 
 ```json
 {
@@ -271,7 +271,7 @@ slop-check [base]          check the current branch against base
   -v, --version            show the version
 ```
 
-Exit codes: `0` done, `1` score above `--max-score`, `2` usage or git error.
+Exit codes: `0` done, `1` score above `--max-score`, `2` usage, git error, or a broken `.slopcheckrc.json`.
 
 `--json` prints `{ score, label, maxScore, passed, base, mode, files, addedLines, findings }`.
 `maxScore` is the active score limit (`number` or `null`) and `passed` is `true` when the

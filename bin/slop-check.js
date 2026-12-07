@@ -121,10 +121,16 @@ function main() {
   for (const warning of config.warnings) {
     process.stderr.write(`slop-check: warning: ${warning}\n`);
   }
+  for (const error of config.errors) {
+    process.stderr.write(`slop-check: error: ${error}\n`);
+  }
+  if (config.errors.length > 0) {
+    return 2;
+  }
   if (flags.ignore) {
     config.ignore = [...config.ignore, ...flags.ignore];
   }
-
+  
   let mode = 'branch';
   if (flags.staged) {
     mode = 'staged';

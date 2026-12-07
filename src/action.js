@@ -237,13 +237,19 @@ export async function runAction({ env, fetchFn, cwd }) {
     for (const warning of config.warnings) {
       process.stdout.write(`::warning::slop-check: ${warning}\n`);
     }
+      if (config.errors.length > 0) {
+        for (const error of config.errors) {
+          process.stderr.write(`slop-check: error: ${error}\n`);
+        }
+        return { score: null, failed: true, exitCode: 2 };
+      }
     result = runCheck({ cwd, mode: 'branch', baseSha: pickBaseSha(env.GITHUB_EVENT_NAME, event, root), config });
   } catch (error) {
-    if (!(error instanceof SlopCheckError)) {
+    if (!(error instanceof SlopCheckError)) {      
       throw error;
     }
     process.stdout.write(`::error::slop-check: ${error.message}\n`);
-    return { score: null, failed: true };
+    return { score: null, failed: true };  
   }
 
   writeLog(formatText(result, { color: false }));
