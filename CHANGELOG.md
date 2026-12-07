@@ -15,6 +15,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- Ruby rescue and debug checks now cover Rakefiles, Gemfiles, `.rake`, `.gemspec` and `.ru` files.
+  PHP debug checks now cover `.phtml` templates ([#114](https://github.com/tisankanj/slop-check/issues/114)).
+
 - Branch mode falls back to another base when the remote's default branch was deleted or renamed
   ([#81](https://github.com/tisankanj/slop-check/issues/81)).
 - The action documents its score limit fallback and reports where the active limit came from.

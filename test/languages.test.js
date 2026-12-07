@@ -19,6 +19,12 @@ test('getLanguage knows dash-comment and text files', () => {
   assert.deepEqual(getLanguage('README.md'), { style: 'text' });
 });
 
+test('recognizes gem specifications and Rack configuration as hash-comment files', () => {
+  for (const path of ['pkg/example.gemspec', 'config.ru']) {
+    assert.deepEqual(getLanguage(path), { style: 'hash' });
+  }
+});
+
 test('getLanguage returns null for unknown files', () => {
   assert.equal(getLanguage('a.xyz'), null);
   assert.equal(getLanguage('Makefile'), null);
