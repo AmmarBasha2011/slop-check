@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { getLanguage, isTestFile, isExampleFile } from '../src/languages.js';
 
 test('getLanguage knows slash-comment languages', () => {
-  for (const path of ['a.ts', 'src/a.go', 'lib/a.dart', 'A.Java']) {
+  for (const path of ['a.ts', 'src/a.go', 'lib/a.dart', 'A.Java', 'widget.cxx', 'widget.hh', 'widget.hxx', 'build.gradle', 'view.phtml']) {
     assert.deepEqual(getLanguage(path), { style: 'slash' }, path);
   }
 });
 
 test('getLanguage knows hash-comment languages and Dockerfiles', () => {
-  for (const path of ['a.py', '.github/ci.yml', 'Dockerfile', 'deploy/api.dockerfile']) {
+  for (const path of ['a.py', '.github/ci.yml', 'Dockerfile', 'Dockerfile.dev', 'Dockerfile.prod', 'deploy/api.dockerfile', 'Foo.pm', 'tasks.rake', 'Rakefile', 'Gemfile', 'prod.tfvars']) {
     assert.deepEqual(getLanguage(path), { style: 'hash' }, path);
   }
 });
