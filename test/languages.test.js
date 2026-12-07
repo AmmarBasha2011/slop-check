@@ -47,6 +47,15 @@ test('isTestFile matches test folders in any case', () => {
   assert.equal(isTestFile('Tests.php'), false);
 });
 
+test('isTestFile knows the pytest, Cypress and manual-mock layouts', () => {
+  for (const path of ['shop/tests.py', 'shop/conftest.py', 'shop/order_tests.py', 'src/login.cy.ts', 'src/login.cy.jsx', 'src/api/__mocks__/client.ts', 'cypress/e2e/login.ts', 'e2e/app/flow.ts']) {
+    assert.equal(isTestFile(path), true, path);
+  }
+  for (const path of ['src/contest.py', 'src/latest.py', 'src/cycle.ts', 'src/mocks/client.ts', 'Tests.php']) {
+    assert.equal(isTestFile(path), false, path);
+  }
+});
+
 test('isExampleFile', () => {
   assert.equal(isExampleFile('.env.example'), true);
   assert.equal(isExampleFile('config/app.sample.json'), true);
