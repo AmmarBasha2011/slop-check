@@ -71,9 +71,11 @@ function mergeBase(cwd, ref) {
 function defaultBaseRef(cwd) {
   try {
     const originHead = git(['symbolic-ref', '--quiet', 'refs/remotes/origin/HEAD'], cwd).trim();
-    return originHead.replace('refs/remotes/', '');
+    if (refExists(cwd, originHead)) {
+      return originHead.replace('refs/remotes/', '');
+    }
   } catch {
-    // No origin/HEAD is normal for local-only repos; fall through to the usual names.
+    // No origin/HEAD is normal for local-only repos.
   }
   for (const candidate of BASE_CANDIDATES) {
     if (refExists(cwd, candidate)) {

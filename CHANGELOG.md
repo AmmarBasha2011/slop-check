@@ -15,6 +15,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- Branch mode falls back to another base when the remote's default branch was deleted or renamed
+  ([#81](https://github.com/tisankanj/slop-check/issues/81)).
 - The action documents its score limit fallback and reports where the active limit came from.
 - The README pre-commit example sets a score limit so the hook can block commits.
 - A closed stdout pipe, such as `slop-check --all | head -1`, now ends the run quietly with its

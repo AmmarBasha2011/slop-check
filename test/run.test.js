@@ -45,6 +45,35 @@ test('branch mode finds only lines added on the branch', (t) => {
   assert.equal(result.addedLines, 2);
 });
 
+test('branch mode falls back when origin/HEAD points to a deleted branch', (t) => {
+  const dir = makeRepo(t);
+  git(dir, 'update-ref', 'refs/remotes/origin/master', 'HEAD');
+  git(dir, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/master');
+  commitFile(dir, 'old.js', 'debugger;\n');
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(dir, 'update-ref', '-d', 'refs/remotes/origin/master');
+  git(dir, 'checkout', '-q', '-b', 'feature');
+  commitFile(dir, 'new.js', 'debugger;\n');
+
+  const result = runCheck({ cwd: dir, mode: 'branch' });
+  assert.equal(result.base, 'origin/main');
+  assert.deepEqual(result.findings.map((f) => f.file), ['new.js']);
+});
+
+test('branch mode still prefers a valid remote default branch', (t) => {
+  const dir = makeRepo(t);
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  commitFile(dir, 'old.js', 'debugger;\n');
+  git(dir, 'update-ref', 'refs/remotes/origin/trunk', 'HEAD');
+  git(dir, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/trunk');
+  git(dir, 'checkout', '-q', '-b', 'feature');
+  commitFile(dir, 'new.js', 'debugger;\n');
+
+  const result = runCheck({ cwd: dir, mode: 'branch' });
+  assert.equal(result.base, 'origin/trunk');
+  assert.deepEqual(result.findings.map((f) => f.file), ['new.js']);
+});
+
 test('branch mode includes uncommitted changes to tracked files', (t) => {
   const dir = makeRepo(t);
   git(dir, 'checkout', '-q', '-b', 'feature');
