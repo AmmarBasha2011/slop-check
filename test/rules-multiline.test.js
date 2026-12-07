@@ -55,6 +55,13 @@ describe('empty-catch', () => {
     assert.ok(flagged('rescue ::StandardError => e', 'end'));
     assert.ok(flagged('  rescue => e', '  end'));
   });
+
+  test('checks rescues in files with alternate Ruby names', () => {
+    for (const path of ['tasks/build.rake', 'pkg/Rakefile', 'Gemfile', 'pkg.gemspec', 'config.ru']) {
+      assert.ok(ruleIds(path, lines('rescue', 'end')).includes('empty-catch'), path);
+      assert.ok(!ruleIds(path, lines('rescue', '  raise', 'end')).includes('empty-catch'), path);
+    }
+  });
   test('flags Ruby rescue blocks with only blank lines in them', () => {
     const flagged = (...texts) => ruleIds('a.rb', lines(...texts)).includes('empty-catch');
     assert.ok(flagged('rescue => e', '', 'end'));

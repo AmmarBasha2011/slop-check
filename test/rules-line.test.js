@@ -36,6 +36,17 @@ describe('placeholder-code', () => {
 });
 
 describe('debug-leftover', () => {
+  test('recognizes Ruby debug calls in task, dependency and Rack files', () => {
+    for (const path of ['tasks/build.rake', 'pkg/Rakefile', 'Gemfile', 'pkg.gemspec', 'config.ru']) {
+      assertFlags('debug-leftover', path, 'binding.pry # inspect');
+      assertClean('debug-leftover', path, 'work # binding.pry');
+      assertClean('debug-leftover', path, 'puts "binding.pry"');
+    }
+  });
+  test('recognizes PHP debug calls in phtml templates', () => {
+    assertFlags('debug-leftover', 'views/item.phtml', '<?php var_dump($item); ?>');
+    assertClean('debug-leftover', 'views/item.phtml', '<?php $name = "var_dump($item)"; ?>');
+  });
   test('flags debug output', () => {
     assertFlags('debug-leftover', 'a.js', '  debugger;');
     assertFlags('debug-leftover', 'a.py', 'breakpoint()');

@@ -1,7 +1,7 @@
 // Runs the enabled rules over one file's added lines.
 
 import { getComment } from './comments.js';
-import { getExtension, getLanguage, isExampleFile, isTestFile } from './languages.js';
+import { getLanguage, getRuleExtension, isExampleFile, isTestFile } from './languages.js';
 import { RULES } from './rules.js';
 
 // Very long lines are almost always minified or generated code.
@@ -73,7 +73,7 @@ export function checkFile(file, enabled) {
   const info = {
     path: file.path,
     style: language.style,
-    extension: getExtension(file.path),
+    extension: getRuleExtension(file.path),
     isTest: isTestFile(file.path),
     isExample: isExampleFile(file.path),
   };

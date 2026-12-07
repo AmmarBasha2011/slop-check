@@ -171,6 +171,8 @@ slop-check checks these languages and file types:
 | `--` | SQL, Lua, Haskell |
 | Text | Markdown, MDX and plain text, checked for buzzwords only |
 
+Ruby checks also cover `Rakefile`, `Gemfile`, `.rake`, `.gemspec` and `.ru` files. PHP checks also cover `.phtml` templates.
+
 A few rules need to understand the code itself. `empty-catch` knows
 `catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C# and PHP, plus Python
 `except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape` covers
