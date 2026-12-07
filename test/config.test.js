@@ -95,7 +95,6 @@ test('wrong value types warn, except a bad maxScore is an error', (t) => {
   assert.equal(config.maxScore, null);
 });
 
-
 test('default ignores cover dependencies, builds and lockfiles', (t) => {
   const config = loadConfig(dirWithConfig(t));
   for (const path of ['node_modules/a.js', 'packages/x/node_modules/a.js', 'dist/a.js', 'package-lock.json', 'a/yarn.lock', 'app.min.js', 'a.js.map', 'vendor/x.go']) {
