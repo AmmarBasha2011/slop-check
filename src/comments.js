@@ -4,6 +4,19 @@
 
 const MARKERS = { slash: '//', hash: '#', dash: '--' };
 const QUOTES = ['"', "'", '`'];
+const REGEX_PREFIX_KEYWORDS = new Set([
+  'return',
+  'throw',
+  'case',
+  'typeof',
+  'void',
+  'delete',
+  'yield',
+  'await',
+  'instanceof',
+  'in',
+  'of',
+]);
 
 function cleanBlockComment(text) {
   return text.replace(/^\/\*+/, '').replace(/^\*+/, '').replace(/\*\/\s*$/, '').trim();
@@ -20,7 +33,16 @@ function isRegexStart(text, index) {
     return true;
   }
 
-  if (['=', '(', ',', ':'].includes(text[previous])) {
+  const previousTwo = text.slice(
+    Math.max(0, previous - 1),
+    previous + 1
+  );
+
+  if (['&&', '||', '=>'].includes(previousTwo)) {
+    return true;
+  }
+
+  if (['=', '(', ',', ':', '[', '!', '?', ';', '{'].includes(text[previous])) {
     return true;
   }
 
@@ -28,7 +50,7 @@ function isRegexStart(text, index) {
     .slice(0, previous + 1)
     .match(/[A-Za-z_$][\w$]*$/)?.[0];
 
-  if (previousWord !== 'return') {
+  if (!REGEX_PREFIX_KEYWORDS.has(previousWord)) {
     return false;
   }
 

@@ -112,3 +112,32 @@ test('returns null when there is no comment', () => {
   assert.equal(getComment('const a = b - c;', 'slash'), null);
   assert.equal(getComment('a = b', 'hash'), null);
 });
+test('finds comments after regex following expression operators', () => {
+  const cases = [
+    [`const ok = flag && /["']/.test(s); // after and`, 'after and'],
+    [`const ok = flag || /["']/.test(s); // after or`, 'after or'],
+    [`const ok = !/["']/.test(s); // after not`, 'after not'],
+    [`const f = () => /["']/; // arrow`, 'arrow'],
+    [`const p = c ? /["']/ : /x/; // ternary`, 'ternary'],
+    [`if (typeof x === "string" && /["']/.test(x)) {} // in if`, 'in if'],
+    [`const n = [1, 2][/"'/.test(s) ? 0 : 1]; // index`, 'index'],
+  ];
+
+  for (const [code, expected] of cases) {
+    assert.equal(getComment(code, 'slash'), expected);
+  }
+});
+
+test('finds comments after regex following expression keywords', () => {
+  const cases = [
+    ['typeof /x/.test(s); // typeof', 'typeof'],
+    ['case /x/: break; // case', 'case'],
+    ['throw /x/; // throw', 'throw'],
+    ['yield /x/; // yield', 'yield'],
+    ['await /x/; // await', 'await'],
+  ];
+
+  for (const [code, expected] of cases) {
+    assert.equal(getComment(code, 'slash'), expected);
+  }
+});
