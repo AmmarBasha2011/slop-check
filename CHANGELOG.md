@@ -15,6 +15,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- In the GitHub Action, a broken `.slopcheckrc.json` now shows each config error as an
+  `::error::` annotation in the run summary instead of only in the raw step log, and the
+  README says which config problems only give a warning
+  ([#120](https://github.com/tisankanj/slop-check/issues/120)).
 - On a `push` event, a shallow checkout whose `before` commit is not in the clone now fails with
   the `fetch-depth: 0` hint instead of falling back to the default base and passing without
   checking anything. A force push on a full clone still falls back

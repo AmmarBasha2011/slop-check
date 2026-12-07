@@ -130,7 +130,7 @@ function main() {
   if (flags.ignore) {
     config.ignore = [...config.ignore, ...flags.ignore];
   }
-  
+
   let mode = 'branch';
   if (flags.staged) {
     mode = 'staged';
