@@ -89,8 +89,7 @@ test('wrong value types warn, except a bad maxScore is an error', (t) => {
   const config = loadConfig(dirWithConfig(t, '{ "rules": { "em-dash": "maybe" }, "ignore": "docs", "maxScore": "high" }'));
   assert.equal(config.warnings.length, 2);
   assert.equal(config.errors.length, 1);
-  assert.match(config.errors[0], /maxScore/);
-  
+  assert.match(config.errors[0], /maxScore/);  
   assert.deepEqual(config.ignore, []);
   assert.equal(config.maxScore, null);
 });
@@ -148,7 +147,6 @@ test('known keys and $schema give no warnings', (t) => {
   assert.deepEqual(config.warnings, []);
   assert.equal(config.maxScore, 10);
 });
-
 
 test('a JSON syntax error is reported as an error', (t) => {
   const config = loadConfig(dirWithConfig(t, '{ "rules": { "em-dash": "on" },'));
