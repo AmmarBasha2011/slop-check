@@ -130,11 +130,11 @@ function main() {
   if (flags.ignore) {
     config.ignore = [...config.ignore, ...flags.ignore];
   }
-
   
   let mode = 'branch';
   if (flags.staged) {
-    mode = 'staged';  } else if (flags.all) {
+    mode = 'staged';
+  } else if (flags.all) {
     mode = 'all';
   }
   const result = runCheck({ cwd: process.cwd(), mode, ref: parsed.positionals[0], config });
