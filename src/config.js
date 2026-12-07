@@ -109,7 +109,7 @@ function suggestKey(key) {
 }
 
 export function loadConfig(rootDir) {
-  const config = { rules: {}, ignore: [], maxScore: null, warnings: [] };
+  const config = { rules: {}, ignore: [], maxScore: null, warnings: [], errors: [] };
   const path = join(rootDir, CONFIG_FILE);
   if (!existsSync(path)) {
     return config;
@@ -120,12 +120,12 @@ export function loadConfig(rootDir) {
     const content = readFileSync(path, 'utf8');
     raw = JSON.parse(content.replace(/^\uFEFF/, ''));
   } catch (error) {
-    config.warnings.push(`could not read ${CONFIG_FILE}: ${error.message}`);
+    config.errors.push(`could not read ${CONFIG_FILE}: ${error.message}`);
     return config;
   }
 
   if (!isPlainObject(raw)) {
-    config.warnings.push(`${CONFIG_FILE} must hold a JSON object`);
+    config.errors.push(`${CONFIG_FILE} must hold a JSON object`);
     return config;
   }
   for (const key of Object.keys(raw)) {
@@ -164,7 +164,7 @@ export function loadConfig(rootDir) {
     if (Number.isInteger(raw.maxScore) && raw.maxScore >= 0 && raw.maxScore <= 100) {
       config.maxScore = raw.maxScore;
     } else {
-      config.warnings.push(`"maxScore" in ${CONFIG_FILE} must be a whole number from 0 to 100`);
+      config.errors.push(`"maxScore" in ${CONFIG_FILE} must be a whole number from 0 to 100`);
     }
   }
 
