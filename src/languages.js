@@ -3,11 +3,12 @@
 const STYLE_BY_EXTENSION = {
   slash: [
     'js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts', 'java', 'kt', 'kts', 'scala',
-    'go', 'rs', 'swift', 'dart', 'c', 'h', 'cc', 'cpp', 'hpp', 'cs', 'php', 'groovy',
+    'go', 'rs', 'swift', 'dart', 'c', 'h', 'cc', 'cpp', 'cxx', 'hh', 'hpp', 'hxx', 'cs',
+    'php', 'phtml', 'groovy', 'gradle',
   ],
   hash: [
-    'py', 'rb', 'sh', 'bash', 'zsh', 'yml', 'yaml', 'toml', 'tf', 'r', 'pl', 'ex', 'exs',
-    'dockerfile',
+    'py', 'rb', 'rake', 'sh', 'bash', 'zsh', 'yml', 'yaml', 'toml', 'tf', 'tfvars', 'r',
+    'pl', 'pm', 'ex', 'exs', 'dockerfile',
   ],
   dash: ['sql', 'lua', 'hs'],
   text: ['md', 'mdx', 'txt'],
@@ -24,7 +25,8 @@ export function getExtension(path) {
 }
 
 export function getLanguage(path) {
-  if (baseName(path) === 'Dockerfile') {
+  const name = baseName(path);
+  if (name === 'Dockerfile' || name.startsWith('Dockerfile.') || name === 'Rakefile' || name === 'Gemfile') {
     return { style: 'hash' };
   }
   const extension = getExtension(path);
