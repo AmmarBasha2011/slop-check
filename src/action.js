@@ -245,12 +245,12 @@ export async function runAction({ env, fetchFn, cwd }) {
       }
     result = runCheck({ cwd, mode: 'branch', baseSha: pickBaseSha(env.GITHUB_EVENT_NAME, event, root), config });
   } catch (error) {
-    if (!(error instanceof SlopCheckError)) {
-      
+    if (!(error instanceof SlopCheckError)) {      
       throw error;
     }
     process.stdout.write(`::error::slop-check: ${error.message}\n`);
-    return { score: null, failed: true };  }
+    return { score: null, failed: true };  
+  }
 
   writeLog(formatText(result, { color: false }));
   if (inputs.annotations) {
