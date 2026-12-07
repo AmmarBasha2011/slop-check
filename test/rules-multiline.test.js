@@ -167,3 +167,52 @@ describe('restating-comment', () => {
     assert.ok(!ruleIds('a.js', [[1, '// return the result'], [5, 'return result;']]).includes('restating-comment'));
   });
 });
+
+describe('Perl POD and __END__/__DATA__ documentation', () => {
+  test('skips code rules inside POD blocks and after __END__ or __DATA__', () => {
+    assert.deepEqual(
+      ruleIds('tool.pl', lines(
+        '#!/usr/bin/perl',
+        'use strict;',
+        'use warnings;',
+        'print "done\\n";',
+        '__END__',
+        '=head1 SYNOPSIS',
+        '    use My::Tool;',
+        '    my $tool = My::Tool->new;',
+        '    # your code here',
+        '=cut',
+      )),
+      [],
+    );
+    assert.deepEqual(
+      ruleIds('lib/Tool.pm', lines(
+        'package Tool;',
+        '__DATA__',
+        '# ... rest of the class here',
+      )),
+      [],
+    );
+  });
+
+  test('flags code outside POD, including code after =cut', () => {
+    assert.deepEqual(
+      ruleIds('lib/Tool.pm', lines(
+        '=head1 SYNOPSIS',
+        '    # your code here',
+        '=cut',
+        'sub run {',
+        '    # your code here',
+        '}',
+      )),
+      ['placeholder-code'],
+    );
+  });
+
+  test('does not treat =head1 or __END__ as POD in non-Perl files', () => {
+    assert.deepEqual(
+      ruleIds('script.rb', lines('=head1 SYNOPSIS', '# your code here', '=cut')),
+      ['placeholder-code'],
+    );
+  });
+});
