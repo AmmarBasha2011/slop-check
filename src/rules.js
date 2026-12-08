@@ -43,7 +43,12 @@ const HISTORY_NEXT_WORDS = [
   'redundant', 'old',
 ];
 
-const NARRATION = /^(?:let me|now let[’']s|as requested|as you requested|i[’']ve|i have|i[’']ll)/i;
+const NARRATION_PAST_VERBS = 'added|updated|fixed|removed|changed|implemented|created|refactored|modified|replaced|moved|adjusted|ensured|handled|wrapped|extracted|simplified|cleaned|restored|rewritten|switched|introduced';
+const NARRATION_FUTURE_VERBS = 'add|update|fix|remove|change|implement|create|refactor|modify|replace|move|adjust|ensure|handle|wrap|extract|simplify|clean|restore|rewrite|switch|introduce';
+const NARRATION = new RegExp(
+  String.raw`^(?:let me|now let[’']s|as requested|as you requested|(?:i[’']ve|i have)\s+(?:${NARRATION_PAST_VERBS})\b|i[’']ll\s+(?:${NARRATION_FUTURE_VERBS})\b)`,
+  'i',
+);
 
 const DISCLAIMERS = [
   /\bin a real(?:[- ]world)? (?:app|application|project|scenario|system|implementation)\b/i,
