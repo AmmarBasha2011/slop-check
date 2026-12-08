@@ -139,6 +139,9 @@ Outputs: `score`, `findings` (the number of findings) and `label` (for example
 steps as `${{ steps.slop.outputs.score }}`. Pull requests from forks get a
 read-only token, so they get the job summary but no comment.
 
+The Action exits 1 when the score exceeds the configured limit and 2 for
+invalid inputs, Git errors, or a broken `.slopcheckrc.json`.
+
 ## Rules: what slop-check flags
 
 | Rule | Weight | Catches |
