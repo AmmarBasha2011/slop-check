@@ -259,6 +259,14 @@ test('max-score input takes precedence over the project configuration', async (t
   assert.deepEqual(result, { score: 25, failed: false });
 });
 
+test('a broken .slopcheckrc.json fails with exit code 2 and an error annotation', async (t) => {
+  const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'false' } });
+  commitFile(repo, '.slopcheckrc.json', '{ "maxScore": "0" }');
+  const { result, output } = await captureStdout(() => runAction({ env, fetchFn: fakeFetch([]).fetchFn, cwd: repo }));
+  assert.deepEqual(result, { score: null, failed: true, exitCode: 2 });
+  assert.match(output, /::error::slop-check: "maxScore" in \.slopcheckrc\.json must be a whole number/);
+});
+
 test('push after a force push falls back to the default base', async (t) => {
   const event = { before: 'deadbeef'.repeat(5), after: 'x' };
   const { repo, env } = setup(t, { eventName: 'push', event, inputs: { INPUT_COMMENT: 'false' } });
