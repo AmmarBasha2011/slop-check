@@ -15,6 +15,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- A Python rethrow before a sibling exception handler no longer triggers `catch-rethrow` (#128).
+
 - The GitHub Action exits 2 for invalid inputs and Git errors. A score above
   `max-score` still exits 1 ([#125](https://github.com/tisankanj/slop-check/issues/125)).
 
