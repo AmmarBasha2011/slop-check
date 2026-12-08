@@ -88,6 +88,7 @@ const BUZZWORDS = [
 // in human code, so only a named catch or a broad Python except counts.
 const EMPTY_CATCH_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*\}/;
 const CATCH_OPENS_BLOCK = /\bcatch\s*\([^)]*\)\s*\{\s*$/;
+const CATCH_NO_BRACE = /\bcatch\s*\([^)]*\)\s*$/;
 const GO_EMPTY_ERR_SAME_LINE = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*\}/;
 const GO_ERR_OPENS_BLOCK = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*$/;
 const BROAD_EXCEPT = String.raw`except(?:\s+(?:Exception|BaseException)(?:\s+as\s+\w+)?)?`;
@@ -106,6 +107,9 @@ const RUBY_END_LINE = /^end\s*(?:#.*)?$/;
 
 const RETHROW_SAME_LINE = /\bcatch\s*\(\s*(\w+)\s*\)\s*\{\s*throw\s+(\w+)\s*;?\s*\}/;
 const CATCH_WITH_NAME_OPENS = /\bcatch\s*\(\s*(\w+)\s*\)\s*\{\s*$/;
+const RETHROW_BARE_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*throw\s*;\s*\}/;
+const CATCH_NAME_OPENS = /\bcatch\s*\([^)]*?(\w+)\s*\)\s*\{\s*$/;
+const CATCH_NAME_NO_BRACE = /\bcatch\s*\([^)]*?(\w+)\s*\)\s*$/;
 
 const AI_ATTRIBUTION = [
   /^co-authored-by:.*\b(?:claude|copilot|cursor|chatgpt|openai|gemini|codeium|windsurf|devin)\b/i,
@@ -206,7 +210,9 @@ function isEmptyCatch(ctx) {
   if (ctx.file.extension === 'rb') {
     return isEmptyRubyRescue(ctx, code);
   }
-  return EMPTY_CATCH_SAME_LINE.test(code) || (CATCH_OPENS_BLOCK.test(code) && nextLine.startsWith('}'));
+
+  const afterBrace = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
+  return EMPTY_CATCH_SAME_LINE.test(code) || (CATCH_OPENS_BLOCK.test(code) && nextLine.startsWith('}')) || (CATCH_NO_BRACE.test(code) && nextLine === '{' && afterBrace.startsWith('}'));
 }
 
 function isCatchRethrow(ctx) {
@@ -227,8 +233,19 @@ function isCatchRethrow(ctx) {
   if (sameLine) {
     return sameLine[1] === sameLine[2];
   }
-  const opens = CATCH_WITH_NAME_OPENS.exec(code);
-  return opens !== null && new RegExp(`^throw\\s+${opens[1]}\\s*;?$`).test(nextLine);
+  if (RETHROW_BARE_SAME_LINE.test(code)) {
+    return true;
+  }
+  const opens = CATCH_NAME_OPENS.exec(code);
+if (opens !== null && (nextLine === 'throw;' || new RegExp(`^throw\s+${opens[1]}\s*;?$`).test(nextLine))) {
+  return true;
+}
+  const allman = CATCH_NAME_NO_BRACE.exec(code);
+  if (allman !== null) {
+    const throwLine = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
+                        return nextLine === '{' && (throwLine === 'throw;' || throwLine === `throw ${allman[1]};`);
+  }
+  return false;
 }
 
 function commentWords(comment) {
