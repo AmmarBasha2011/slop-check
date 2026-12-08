@@ -371,8 +371,9 @@ Thank you to everyone who has made slop-check better:
 [MOHAMED NDOUMGHAR](https://github.com/mndoumghar),
 [RyZe](https://github.com/ryzetv7505),
 [Belal Embaby](https://github.com/Bembaby),
-[Lucas Longo](https://github.com/monchorox) and
-[yztutu](https://github.com/yztutu).
+[Lucas Longo](https://github.com/monchorox),
+[yztutu](https://github.com/yztutu) and
+[Shahid Shamim Shah](https://github.com/imshah-id).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
