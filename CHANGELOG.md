@@ -15,6 +15,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `placeholder-value` no longer flags the same words inside a sentence: `placeholder="Paste in your
+  API key here"` is copy the field shows the user, not a value left behind. A value that stands on
+  its own (`"your-api-key-here"`, `TOKEN=YOUR_API_KEY`) is still flagged.
 - `debug-leftover`, `type-escape` and the other rules that skip tests now skip the pytest layouts
   (`tests.py`, `conftest.py`, `order_tests.py`), Cypress specs (`*.cy.ts`, a `cypress/` or `e2e/`
   folder) and manual mocks in `__mocks__/`, instead of checking them as production code

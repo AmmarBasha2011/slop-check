@@ -196,6 +196,11 @@ describe('placeholder-value', () => {
     assertClean('placeholder-value', 'a.js', 'const ENTER_KEY = 13;');
     assertClean('placeholder-value', 'a.js', 'const input_key = readKey();');
     assertClean('placeholder-value', 'a.js', "export const ADD_TOKEN = 'auth/addToken';");
+
+    // The same words inside a sentence are copy the user reads, not a value
+    // left behind (openslop's provider form and its feature mock-ups).
+    assertClean('placeholder-value', 'a.jsx', 'placeholder="Paste in your API key here"');
+    assertClean('placeholder-value', 'a.py', 'c.text(x, y, "Paste in your API key here", 9, t["muted"])');
   });
 });
 
