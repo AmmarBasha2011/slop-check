@@ -89,7 +89,8 @@ export function saveUser(user) {
 
 Medium. On by default.
 
-Catches a catch block whose only statement throws the same error again.
+Catches a catch block whose only statement throws the same error again. In Python, a rethrow
+before another handler lets that exception bypass the later handler.
 
 Why: it does nothing except add noise and a stack frame.
 

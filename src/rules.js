@@ -220,6 +220,11 @@ function isCatchRethrow(ctx) {
     if (!opens) {
       return false;
     }
+    const following = ctx.lookahead.slice(1).find(line => line.text.trim() && !line.isCommentLine);
+    if (following && /^except\b/.test(following.text.trimStart())
+        && following.text.search(/\S/) === ctx.text.search(/\S/)) {
+      return false;
+    }
     const name = /\bas\s+(\w+)\s*$/.exec(opens[1]);
     return nextLine === 'raise' || (name !== null && nextLine === `raise ${name[1]}`);
   }
