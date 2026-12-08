@@ -210,7 +210,6 @@ function isEmptyCatch(ctx) {
   if (ctx.file.extension === 'rb') {
     return isEmptyRubyRescue(ctx, code);
   }
-
   const afterBrace = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
   return EMPTY_CATCH_SAME_LINE.test(code) || (CATCH_OPENS_BLOCK.test(code) && nextLine.startsWith('}')) || (CATCH_NO_BRACE.test(code) && nextLine === '{' && afterBrace.startsWith('}'));
 }
