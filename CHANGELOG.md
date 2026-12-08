@@ -15,6 +15,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- The GitHub Action exits 2 for invalid inputs and Git errors. A score above
+  `max-score` still exits 1 ([#125](https://github.com/tisankanj/slop-check/issues/125)).
+
 - In the GitHub Action, a broken `.slopcheckrc.json` now shows each config error as an
   `::error::` annotation in the run summary instead of only in the raw step log, and the
   README says which config problems only give a warning

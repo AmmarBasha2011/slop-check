@@ -267,6 +267,26 @@ test('a broken .slopcheckrc.json fails with exit code 2 and an error annotation'
   assert.match(output, /::error::slop-check: "maxScore" in \.slopcheckrc\.json must be a whole number/);
 });
 
+test('the Action distinguishes usage errors from scores above the limit', (t) => {
+  const { repo, temp, env } = setup(t, { inputs: { INPUT_COMMENT: 'false' } });
+  const main = fileURLToPath(new URL('../src/action-main.js', import.meta.url));
+  const cases = [
+    { cwd: repo, inputs: { 'INPUT_MAX-SCORE': '200' }, code: 2, message: 'slop-check: max-score must be' },
+    { cwd: repo, inputs: { INPUT_COMMENT: 'maybe' }, code: 2, message: 'slop-check: comment must be' },
+    { cwd: repo, inputs: { INPUT_ANNOTATIONS: 'maybe' }, code: 2, message: 'slop-check: annotations must be' },
+    { cwd: temp, inputs: {}, code: 2, message: 'slop-check: not inside a git repository' },
+    { cwd: repo, inputs: { 'INPUT_MAX-SCORE': '10' }, code: 1, message: 'Slop score 25 is above max-score 10' },
+  ];
+  for (const { cwd, inputs, code, message } of cases) {
+    const result = spawnSync(process.execPath, [main], {
+      env: { ...process.env, ...env, ...inputs, GITHUB_WORKSPACE: cwd },
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, code, message);
+    assert.ok(result.stdout.includes(`::error::${message}`), result.stdout);
+  }
+});
+
 test('push after a force push falls back to the default base', async (t) => {
   const event = { before: 'deadbeef'.repeat(5), after: 'x' };
   const { repo, env } = setup(t, { eventName: 'push', event, inputs: { INPUT_COMMENT: 'false' } });
@@ -456,7 +476,7 @@ test('rejects invalid boolean values for comment and annotations', async (t) => 
     const { repo, env } = setup(t, { inputs: { [envKey]: badValue } });
     const { calls, fetchFn } = fakeFetch([]);
     const { output, result } = await captureStdout(() => runAction({ env, fetchFn, cwd: repo }));
-    assert.deepEqual(result, { score: null, failed: true });
+    assert.deepEqual(result, { score: null, failed: true, exitCode: 2 });
     assert.match(output, new RegExp(`::error::slop-check: ${inputName} must be true or false`));
     assert.equal(calls.length, 0);
   }

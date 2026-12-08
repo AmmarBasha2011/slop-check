@@ -259,7 +259,7 @@ export async function runAction({ env, fetchFn, cwd }) {
       throw error;
     }
     process.stdout.write(`::error::slop-check: ${error.message}\n`);
-    return { score: null, failed: true };
+    return { score: null, failed: true, exitCode: 2 };
   }
 
   writeLog(formatText(result, { color: false }));
