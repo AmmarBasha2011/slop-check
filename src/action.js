@@ -29,12 +29,13 @@ function parseBooleanInput(raw) {
 }
 
 function readInputs(env) {
+  const comment = (env.INPUT_COMMENT || '').trim().toLowerCase();
   const maxScoreText = (env['INPUT_MAX-SCORE'] || '').trim();
   return {
     // Number('0x1e') is 30 and Number('1e1') is 10, so only digits count. An
     // empty input leaves the choice of limit to the project configuration.
     maxScore: maxScoreText === '' ? null : (/^\d+$/.test(maxScoreText) ? Number(maxScoreText) : NaN),
-    comment: parseBooleanInput(env.INPUT_COMMENT),
+    comment: comment === 'on-findings' ? comment : parseBooleanInput(comment),
     annotations: parseBooleanInput(env.INPUT_ANNOTATIONS),
     token: env['INPUT_GITHUB-TOKEN'] || '',
   };
@@ -171,7 +172,7 @@ async function findOwnComment(comments, getTokenLogin) {
   return undefined;
 }
 
-async function upsertComment(env, inputs, prNumber, body, fetchFn) {
+async function upsertComment(env, inputs, prNumber, body, fetchFn, createIfMissing) {
   const apiRoot = env.GITHUB_API_URL || 'https://api.github.com';
   const api = `${apiRoot}/repos/${env.GITHUB_REPOSITORY}`;
   const headers = {
@@ -216,6 +217,9 @@ async function upsertComment(env, inputs, prNumber, body, fetchFn) {
     page = next ? new URL(next[1], url).href : null;
   }
 
+  if (!existing && !createIfMissing) {
+    return null;
+  }
   const request = existing
     ? { url: `${api}/issues/comments/${existing.id}`, method: 'PATCH' }
     : { url: `${api}/issues/${prNumber}/comments`, method: 'POST' };
@@ -237,7 +241,7 @@ export async function runAction({ env, fetchFn, cwd }) {
       throw new SlopCheckError('max-score must be a whole number from 0 to 100');
     }
     if (inputs.comment === null) {
-      throw new SlopCheckError('comment must be true or false');
+      throw new SlopCheckError('comment must be true or false, or on-findings');
     }
     if (inputs.annotations === null) {
       throw new SlopCheckError('annotations must be true or false');
@@ -279,7 +283,8 @@ export async function runAction({ env, fetchFn, cwd }) {
   if (inputs.comment && prNumber && inputs.token) {
     let failedStatus;
     try {
-      failedStatus = await upsertComment(env, inputs, prNumber, report, fetchFn);
+      const createIfMissing = inputs.comment === true || result.findings.length > 0;
+      failedStatus = await upsertComment(env, inputs, prNumber, report, fetchFn, createIfMissing);
     } catch (error) {
       failedStatus = error.message;
     }

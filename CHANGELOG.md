@@ -7,6 +7,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- The Action accepts `comment: on-findings` to create a PR comment only when there are findings (#47).
+
 - An unknown top-level key in `.slopcheckrc.json`, such as `maxscore` or `ignores`, now gives a
   warning, with a "Did you mean" hint when it is close to a real key
   ([#87](https://github.com/tisankanj/slop-check/issues/87)).
