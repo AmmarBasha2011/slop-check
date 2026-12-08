@@ -144,6 +144,17 @@ describe('catch-rethrow', () => {
     assert.ok(ruleIds('a.py', lines('except ValueError as e:', '    raise')).includes('catch-rethrow'));
     assert.ok(ruleIds('a.py', lines('except ValueError as e:', '    raise e')).includes('catch-rethrow'));
   });
+  test('preserves a rethrow before a sibling Python handler', () => {
+    for (const statement of ['raise', 'raise e']) {
+      const block = ['  except PermissionError as e:', '    ' + statement];
+      for (const handler of ['  except OSError:', '  except:']) {
+        assert.ok(!ruleIds('a.py', lines(...block, handler)).includes('catch-rethrow'));
+      }
+      for (const clause of ['  else:', '  finally:', 'except OSError:']) {
+        assert.ok(ruleIds('a.py', lines(...block, clause)).includes('catch-rethrow'));
+      }
+    }
+  });
   test('leaves wrapped errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { throw new AppError(e) }')).includes('catch-rethrow'));
     assert.ok(!ruleIds('a.py', lines('except KeyError as e:', '    raise ValueError("bad")')).includes('catch-rethrow'));

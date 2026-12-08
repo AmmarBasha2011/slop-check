@@ -7,6 +7,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- The Action accepts `comment: on-findings` to create a PR comment only when there are findings (#47).
+
 - An unknown top-level key in `.slopcheckrc.json`, such as `maxscore` or `ignores`, now gives a
   warning, with a "Did you mean" hint when it is close to a real key
   ([#87](https://github.com/tisankanj/slop-check/issues/87)).
@@ -19,6 +21,15 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
   `_error`, `ignore` or `ignored`, including Java's `catch (IOException ignored)` and Kotlin's
   `catch (_: IOException)`. `catch (e) {}` is still flagged
   ([#74](https://github.com/tisankanj/slop-check/issues/74)).
+- A Python rethrow before a sibling exception handler no longer triggers `catch-rethrow` (#128).
+
+- The GitHub Action exits 2 for invalid inputs and Git errors. A score above
+  `max-score` still exits 1 ([#125](https://github.com/tisankanj/slop-check/issues/125)).
+
+- In the GitHub Action, a broken `.slopcheckrc.json` now shows each config error as an
+  `::error::` annotation in the run summary instead of only in the raw step log, and the
+  README says which config problems only give a warning
+  ([#120](https://github.com/tisankanj/slop-check/issues/120)).
 - On a `push` event, a shallow checkout whose `before` commit is not in the clone now fails with
   the `fetch-depth: 0` hint instead of falling back to the default base and passing without
   checking anything. A force push on a full clone still falls back

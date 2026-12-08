@@ -147,6 +147,17 @@ test('config warnings go to stderr', (t) => {
   assert.match(stderr, /slop-check: warning: unknown rule "nope"/);
 });
 
+test('a broken config stops the run with exit 2', (t) => {
+  const dir = makeDirtyBranch(t);
+  for (const content of ['{ "maxScore": 0, }', '{ "maxScore": "0" }']) {
+    writeFileSync(join(dir, '.slopcheckrc.json'), content);
+    const { code, stdout, stderr } = run(dir, []);
+    assert.equal(code, 2, content);
+    assert.equal(stdout, '');
+    assert.match(stderr, /slop-check: error: .*\.slopcheckrc\.json/);
+  }
+});
+
 test('--ignore skips matching paths in addition to config ignore', (t) => {
   const dir = makeRepo(t);
   const sloppy = 'try {\n  run();\n} catch (e) {}\n';
