@@ -130,7 +130,7 @@ on the [GitHub Marketplace](https://github.com/marketplace/actions/slop-check).
 | Input | Default | What it does |
 | --- | --- | --- |
 | `max-score` | empty | Fail the job when the score is above this whole number from 0 to 100. An empty input uses `maxScore` from `.slopcheckrc.json` if set. With neither limit set, scores do not fail the job. |
-| `comment` | `true` | Post one PR comment and update it on every push. Takes `true` or `false`, in any case; any other value fails the job. |
+| `comment` | `true` | Post one PR comment and update it on every push. Use `on-findings` to skip creating a comment on clean PRs while updating earlier reports, or `false` to disable comments. Values are case-insensitive. |
 | `annotations` | `true` | Show findings as inline annotations on the diff. Takes `true` or `false`, in any case; any other value fails the job. |
 | `github-token` | `github.token` | Token used for the comment. |
 
@@ -138,6 +138,9 @@ Outputs: `score`, `findings` (the number of findings) and `label` (for example
 `Mostly human`). Give the step an `id`, such as `id: slop`, to read them in later
 steps as `${{ steps.slop.outputs.score }}`. Pull requests from forks get a
 read-only token, so they get the job summary but no comment.
+
+The Action exits 1 when the score exceeds the configured limit and 2 for
+invalid inputs, Git errors, or a broken `.slopcheckrc.json`.
 
 ## Rules: what slop-check flags
 
@@ -199,7 +202,7 @@ also why AI credit lines in commits are off by default: many teams require them.
 
 ## Config
 
-Optional `.slopcheckrc.json` in the repo root. Command line flags win over it. A broken config (bad JSON, a non-object, or an invalid `maxScore`) is a usage error: slop-check exits `2` instead of running with defaults.
+Optional `.slopcheckrc.json` in the repo root. Command line flags win over it. A broken config (bad JSON, a non-object, or an invalid `maxScore`) is a usage error: slop-check exits `2` instead of running with defaults. Unknown keys, unknown rule names, and a wrong type for `rules` or `ignore` only give a warning.
 
 ```json
 {
@@ -367,8 +370,11 @@ Thank you to everyone who has made slop-check better:
 [Rachita Laad](https://github.com/RACHITALAAD),
 [MOHAMED NDOUMGHAR](https://github.com/mndoumghar),
 [RyZe](https://github.com/ryzetv7505),
-[Belal Embaby](https://github.com/Bembaby) and
-[Lucas Longo](https://github.com/monchorox).
+[Belal Embaby](https://github.com/Bembaby),
+[Lucas Longo](https://github.com/monchorox),
+[yztutu](https://github.com/yztutu),
+[Shahid Shamim Shah](https://github.com/imshah-id) and
+[KiranSinha](https://github.com/KiranSinha872).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.

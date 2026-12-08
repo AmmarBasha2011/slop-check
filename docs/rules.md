@@ -89,7 +89,8 @@ export function saveUser(user) {
 
 Medium. On by default.
 
-Catches a catch block whose only statement throws the same error again.
+Catches a catch block whose only statement throws the same error again. In Python, a rethrow
+before another handler lets that exception bypass the later handler.
 
 Why: it does nothing except add noise and a stack frame.
 
@@ -189,7 +190,7 @@ const user = cache.get(id);
 Medium. On by default.
 
 Catches comments where the assistant talks to the person who prompted it:
-`// Let me ...`, `// I've added ...`, `// I'll ...`, `// As requested, ...`,
+`// Let me ...`, `// I've added ...`, `// I'll add ...`, `// As requested, ...`,
 `// Now let's ...`, `// Step 1: ...`.
 
 Why: the comment was written for the chat, not for the next reader.
@@ -201,6 +202,9 @@ if (!user) return null;
 ```
 
 "Let's" and "here we" alone are not flagged. Human code uses them all the time.
+`I've`, `I have` and `I'll` count only when an edit verb follows, as in
+`I've added` or `I'll update`. So `I have to ...`, `I have no idea ...` and
+`I'll keep ...` are not flagged.
 
 ## disclaimer-comment
 

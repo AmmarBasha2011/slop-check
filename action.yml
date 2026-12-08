@@ -10,7 +10,7 @@ inputs:
     required: false
     default: ''
   comment:
-    description: Post one PR comment with the score and keep it updated. Set to false to only write the job summary. Any value other than true or false fails the job.
+    description: Post one PR comment with the score and keep it updated. Set to false to only write the job summary. Use on-findings to create a comment only for findings and keep existing reports up to date.
     required: false
     default: 'true'
   annotations:

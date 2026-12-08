@@ -43,7 +43,14 @@ const HISTORY_NEXT_WORDS = [
   'redundant', 'old',
 ];
 
-const NARRATION = /^(?:let me|now let[’']s|as requested|as you requested|i[’']ve|i have|i[’']ll)/i;
+const NARRATION_PAST_VERBS = 'added|updated|fixed|removed|changed|implemented|created|refactored|modified|replaced|moved|adjusted|ensured|handled|wrapped|extracted|simplified|cleaned|restored|rewritten|switched|introduced|made|renamed|converted|included|optimized|corrected|improved';
+const NARRATION_FUTURE_VERBS = 'add|update|fix|remove|change|implement|create|refactor|modify|replace|move|adjust|ensure|handle|wrap|extract|simplify|clean|restore|rewrite|switch|introduce|make|rename|convert|include|optimize|correct|improve';
+// The assistant often puts a word such as "also" or "now" before the verb.
+const NARRATION_FILLER = String.raw`(?:(?:also|now|just|gone ahead and)\s+)?`;
+const NARRATION = new RegExp(
+  String.raw`^(?:let me\b|now let[’']s|as requested|as you requested|(?:i[’']ve|i have)\s+${NARRATION_FILLER}(?:${NARRATION_PAST_VERBS})\b|i[’']ll\s+${NARRATION_FILLER}(?:${NARRATION_FUTURE_VERBS})\b)`,
+  'i',
+);
 
 const DISCLAIMERS = [
   /\bin a real(?:[- ]world)? (?:app|application|project|scenario|system|implementation)\b/i,
@@ -218,6 +225,11 @@ function isCatchRethrow(ctx) {
   if (ctx.file.extension === 'py') {
     const opens = PYTHON_EXCEPT_OPENS.exec(code);
     if (!opens) {
+      return false;
+    }
+    const following = ctx.lookahead.slice(1).find(line => line.text.trim() && !line.isCommentLine);
+    if (following && /^except\b/.test(following.text.trimStart())
+        && following.text.search(/\S/) === ctx.text.search(/\S/)) {
       return false;
     }
     const name = /\bas\s+(\w+)\s*$/.exec(opens[1]);
