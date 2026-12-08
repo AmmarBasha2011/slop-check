@@ -14,7 +14,7 @@ inputs:
     required: false
     default: 'true'
   annotations:
-    description: Print inline annotations for findings on the PR diff. Set to false to disable. Use on-findings to create a comment only for findings and keep existing reports up to date.
+    description: Print inline annotations for findings on the PR diff. Set to false to disable. Any value other than true or false fails the job.
     required: false
     default: 'true'
   github-token:
