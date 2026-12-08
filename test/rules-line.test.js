@@ -139,10 +139,21 @@ describe('narration-comment', () => {
   test('flags the AI talking', () => {
     assertFlags('narration-comment', 'a.js', '// Let me check');
     assertFlags('narration-comment', 'a.js', '// As requested, retry twice');
-    assertFlags('narration-comment', 'a.js', "// I've added a guard");
+    assertFlags('narration-comment', 'a.js', "// I've added a guard so this does not crash");
+    assertFlags('narration-comment', 'a.js', '// I have updated the cache key');
+    assertFlags('narration-comment', 'a.js', "// I'll update the timeout handler next");
+    assertFlags('narration-comment', 'a.js', "// I've also added a null check");
+    assertFlags('narration-comment', 'a.js', '// I have now renamed the handler');
+    assertFlags('narration-comment', 'a.js', "// I'll now add the retry");
   });
   test('leaves normal comments alone', () => {
     assertClean('narration-comment', 'a.js', '// lets the caller retry');
+    assertClean('narration-comment', 'a.js', '// I have to parse this by hand because the library drops the sign');
+    assertClean('narration-comment', 'a.js', "// I'll keep the old route until v3 ships");
+    assertClean('narration-comment', 'a.js', '// I have no idea why this offset is needed, but the tests need it');
+    assertClean('narration-comment', 'a.js', "// I've also seen this fail on Windows");
+    assertClean('narration-comment', 'Overloads.java', '// Let method M be the most specific overload');
+    assertClean('narration-comment', 'Overloads.java', '// Let metadata stay empty until the header is read.');
   });
   test('leaves common human phrasing alone (calibration)', () => {
     assertClean('narration-comment', 'a.go', "// Let's add the --help and --version flag ourselves");
