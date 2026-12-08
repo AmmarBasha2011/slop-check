@@ -84,6 +84,23 @@ test('creates a marked comment when none exists', async (t) => {
   assert.ok(calls[1].body.body.startsWith(MARKER));
 });
 
+test('on-findings creates a comment only for findings and refreshes a stale report', async (t) => {
+  const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'on-findings' } });
+  const first = fakeFetch([]);
+  await quietly(() => runAction({ env, fetchFn: first.fetchFn, cwd: repo }));
+  assert.deepEqual(first.calls.map(call => call.method), ['GET', 'POST']);
+
+  commitFile(repo, 'b.js', 'export const answer = 42;\n');
+  const clean = fakeFetch([]);
+  await quietly(() => runAction({ env, fetchFn: clean.fetchFn, cwd: repo }));
+  assert.deepEqual(clean.calls.map(call => call.method), ['GET']);
+
+  const stale = fakeFetch([{ status: 200, json: [{ id: 42, body: MARKER, user: BOT }] }]);
+  await quietly(() => runAction({ env, fetchFn: stale.fetchFn, cwd: repo }));
+  assert.deepEqual(stale.calls.map(call => call.method), ['GET', 'PATCH']);
+  assert.match(stale.calls[1].body.body, /Slop score: 0\/100/);
+});
+
 test('updates the existing marked comment', async (t) => {
   const { repo, env } = setup(t);
   const { calls, fetchFn } = fakeFetch([{ status: 200, json: [{ id: 42, body: `${MARKER}\nold`, user: BOT }] }, { status: 200, json: {} }]);
