@@ -17,6 +17,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- Generated files are skipped by default: `*.pb.go`, `*_pb2.py`, `*.g.dart` and `*.freezed.dart`, beside
+  `*.gen.*` and `*.generated.*`. Their lines counted towards the score and their comments were flagged, so a
+  commit that carried one scored far lower than the code it added: a change with a single empty catch scores
+  25 again instead of 2 ([#40](https://github.com/tisankanj/slop-check/issues/40)).
 - `placeholder-value` no longer flags the same words inside a sentence: `placeholder="Paste in your
   API key here"` is copy the field shows the user, not a value left behind. A value that stands on
   its own (`"your-api-key-here"`, `TOKEN=YOUR_API_KEY`) is still flagged.

@@ -26,6 +26,11 @@ export const DEFAULT_IGNORE = [
   '*.snap',
   '*.gen.*',
   '*.generated.*',
+  // Generated and committed by the toolchain, so their lines are not a change anyone wrote (#40).
+  '*.pb.go',
+  '*_pb2.py',
+  '*.g.dart',
+  '*.freezed.dart',
 ];
 
 function globToRegExp(pattern) {

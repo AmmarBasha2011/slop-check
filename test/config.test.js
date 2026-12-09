@@ -118,6 +118,12 @@ test('generated files are ignored by default', (t) => {
   const config = loadConfig(dirWithConfig(t));
   assert.equal(isIgnored('src/client.gen.ts', config), true);
   assert.equal(isIgnored('src/api.generated.ts', config), true);
+  // Toolchains commit these beside the code, so their lines are not a change anyone wrote (#40).
+  for (const path of ['api/user.pb.go', 'api/user_pb2.py', 'lib/model.g.dart', 'lib/model.freezed.dart']) {
+    assert.equal(isIgnored(path, config), true, path);
+  }
+  assert.equal(isIgnored('api/user.go', config), false);
+  assert.equal(isIgnored('lib/model.dart', config), false);
 });
 
 test('a wrong-case top-level key gives a warning that names the right key', (t) => {

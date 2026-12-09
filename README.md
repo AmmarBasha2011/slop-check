@@ -220,7 +220,7 @@ at any depth.
 On the command line, `--ignore <glob>` adds a pattern on top of this list. Repeat
 it to add more: `npx @tisankan/slop-check --ignore docs --ignore "**/*.generated.ts"`.
 
-Dependencies, build output, lockfiles and minified files are skipped already.
+Dependencies, build output, lockfiles, minified files and generated code (`*.pb.go`, `*_pb2.py`, `*.g.dart`, `*.freezed.dart`) are skipped already.
 Add `slop-check-ignore` anywhere on a line to skip that line.
 
 ## Git pre-commit hook
