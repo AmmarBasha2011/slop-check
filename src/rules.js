@@ -208,7 +208,8 @@ function isTypeOnlyCatch(error, ext) {
     return !/\s/.test(error);
   }
   if (CPP_EXTS.has(ext)) {
-    return error === '...' || /[&*]$/.test(error) || !/\s/.test(error.replace(/^const\s+/, ''));
+    // `std::exception&e` names its error even without a space after the & or * (#144).
+    return error === '...' || /[&*]$/.test(error) || !/[\s&*]/.test(error.replace(/^const\s+/, ''));
   }
   return false;
 }
