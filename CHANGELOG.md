@@ -21,6 +21,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
   `_error`, `ignore` or `ignored`, including Java's `catch (IOException ignored)` and Kotlin's
   `catch (_: IOException)`. `catch (e) {}` is still flagged
   ([#74](https://github.com/tisankanj/slop-check/issues/74)).
+- `debug-leftover`, `type-escape` and the other rules that skip tests now skip the pytest layouts
+  (`tests.py`, `conftest.py`, `order_tests.py`), Cypress specs (`*.cy.ts`, a `cypress/` or `e2e/`
+  folder) and manual mocks in `__mocks__/`, instead of checking them as production code
+  ([#72](https://github.com/tisankanj/slop-check/issues/72)).
 - A Python rethrow before a sibling exception handler no longer triggers `catch-rethrow` (#128).
 
 - The GitHub Action exits 2 for invalid inputs and Git errors. A score above
