@@ -105,6 +105,16 @@ describe('empty-catch', () => {
       assert.ok(ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), `${path}: ${params}`);
     }
   });
+  test('reads a catch type with a comma inside its template arguments as one type (#141)', () => {
+    const flagged = (path, params) => ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch');
+    assert.ok(flagged('a.cpp', 'const std::pair<int, int>& e'));
+    assert.ok(flagged('a.cs', 'MyEx<A, B> e'));
+    assert.ok(!flagged('a.cpp', 'const std::pair<int, int>& ignored'));
+    assert.ok(!flagged('a.cpp', 'const std::pair<int, int>&'));
+    // Dart still reads the first of its two names.
+    assert.ok(flagged('a.dart', 'e, _'));
+    assert.ok(!flagged('a.dart', '_, stack'));
+  });
   test('leaves handled errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { log(e) }')).includes('empty-catch'));
     assert.ok(!ruleIds('a.js', lines('} catch (e) {', '  log(e);')).includes('empty-catch'));
