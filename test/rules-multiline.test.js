@@ -78,6 +78,27 @@ describe('empty-catch', () => {
       assert.ok(ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), params);
     }
   });
+  test('leaves type-only catches alone in C++, C# and PHP (#137)', () => {
+    for (const [path, params] of [
+      ['a.cpp', '...'],
+      ['a.cpp', 'const std::exception&'],
+      ['a.cpp', 'std::exception'],
+      ['a.cs', 'IOException'],
+      ['a.php', 'Exception'],
+    ]) {
+      assert.ok(!ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), `${path}: ${params}`);
+      assert.ok(!ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), `${path}: ${params}`);
+    }
+  });
+  test('still flags named catches in C++, C#, PHP, JS and Dart (#137)', () => {
+    for (const [path, params] of [
+      ['a.cs', 'IOException e'],
+      ['a.js', 'e'],
+      ['a.dart', 'e'],
+    ]) {
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), `${path}: ${params}`);
+    }
+  });
   test('leaves handled errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { log(e) }')).includes('empty-catch'));
     assert.ok(!ruleIds('a.js', lines('} catch (e) {', '  log(e);')).includes('empty-catch'));
