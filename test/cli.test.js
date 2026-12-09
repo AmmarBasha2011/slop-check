@@ -218,3 +218,26 @@ test('a closed stdout pipe keeps exit 1 when the score is above --max-score', as
   assert.equal(code, 1);
   assert.equal(stderr, '');
 });
+
+test('warns on stderr and in text scope when no base branch is found', (t) => {
+  const dir = makeTempDir(t, 'slop-check-trunk-');
+  const gitOpts = { cwd: dir, encoding: 'utf8' };
+  spawnSync('git', ['init', '-b', 'trunk'], gitOpts);
+  spawnSync('git', ['config', 'user.email', 'test@example.com'], gitOpts);
+  spawnSync('git', ['config', 'user.name', 'Test'], gitOpts);
+  commitFile(dir, 'base.js', 'export const ok = 1;\n');
+  spawnSync('git', ['checkout', '-b', 'feature'], gitOpts);
+  commitFile(dir, 'a.js', 'const a = 1;\n// ... existing code ...\n');
+
+  const noBase = run(dir, []);
+  assert.equal(noBase.code, 0);
+  assert.match(noBase.stderr, /no base branch found, checking uncommitted changes only/i);
+  assert.match(noBase.stderr, /slop-check trunk/);
+  assert.match(noBase.stdout, /uncommitted changes \(no base branch found\)/);
+
+  const withBase = run(dir, ['trunk']);
+  assert.equal(withBase.code, 0);
+  assert.equal(withBase.stderr, '');
+  assert.match(withBase.stdout, /changes since trunk/);
+  assert.match(withBase.stdout, /placeholder-code/);
+});

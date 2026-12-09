@@ -15,6 +15,9 @@ function describeScope(result) {
   if (result.mode === 'staged') {
     return 'staged changes';
   }
+  if (result.baseMissing) {
+    return 'uncommitted changes (no base branch found)';
+  }
   return result.base ? `changes since ${result.base}` : 'uncommitted changes';
 }
 
