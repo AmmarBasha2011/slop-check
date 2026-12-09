@@ -326,8 +326,8 @@ function anotherCatchFollows(ctx, code) {
 }
 
 function commentWords(comment) {
-const words = comment.toLowerCase().split(/[^a-z]+/);
-return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
+  const words = comment.toLowerCase().split(/[^a-z]+/);
+  return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
 }
 
 function codeWords(code) {
