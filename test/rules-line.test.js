@@ -47,6 +47,13 @@ describe('debug-leftover', () => {
     assertFlags('debug-leftover', 'views/item.phtml', '<?php var_dump($item); ?>');
     assertClean('debug-leftover', 'views/item.phtml', '<?php $name = "var_dump($item)"; ?>');
   });
+  test('leaves example files alone, because an example prints to show its output', () => {
+    for (const path of ['examples/basic/index.js', 'demo/app.js', 'fixtures/config.js', 'samples/a.js']) {
+      assertClean('debug-leftover', path, "console.log('here');");
+    }
+    assertFlags('debug-leftover', 'src/app.js', "console.log('here');");
+    assertFlags('debug-leftover', 'src/examples-list.js', "console.log('here');");
+  });
   test('flags debug output', () => {
     assertFlags('debug-leftover', 'a.js', '  debugger;');
     assertFlags('debug-leftover', 'a.py', 'breakpoint()');
@@ -206,6 +213,11 @@ describe('placeholder-value', () => {
     assertClean('placeholder-value', 'README.md', 'export TOKEN=YOUR_API_KEY');
     assertClean('placeholder-value', '.env.example', 'TOKEN=YOUR_API_KEY');
     assertClean('placeholder-value', 'test/a.js', "token: 'YOUR_API_KEY',");
+    // A file inside an examples, demo or fixtures folder is example code too (#73).
+    for (const path of ['examples/basic/index.js', 'demo/app.js', 'fixtures/config.js']) {
+      assertClean('placeholder-value', path, "const apiKey = 'YOUR_API_KEY';");
+    }
+    assertFlags('placeholder-value', 'src/examples-list.js', "const apiKey = 'YOUR_API_KEY';");
 
     assertClean('placeholder-value', 'a.js', 'const API_KEY_HERE_ENV = process.env.API_KEY;');
     assertClean('placeholder-value', 'a.js', "const hint = 'Add your key in settings';");

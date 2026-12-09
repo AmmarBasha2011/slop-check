@@ -21,6 +21,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
   `*.gen.*` and `*.generated.*`. Their lines counted towards the score and their comments were flagged, so a
   commit that carried one scored far lower than the code it added: a change with a single empty catch scores
   25 again instead of 2 ([#40](https://github.com/tisankanj/slop-check/issues/40)).
+- `placeholder-value` and `debug-leftover` skip a file inside an `examples/`, `demo/`, `sample/` or `fixtures/`
+  folder, not only one named `*.example.*`. A runnable sample holds `YOUR_API_KEY` and prints on purpose,
+  so every edit to one added findings ([#73](https://github.com/tisankanj/slop-check/issues/73)).
 - `placeholder-value` no longer flags the same words inside a sentence: `placeholder="Paste in your
   API key here"` is copy the field shows the user, not a value left behind. A value that stands on
   its own (`"your-api-key-here"`, `TOKEN=YOUR_API_KEY`) is still flagged.
