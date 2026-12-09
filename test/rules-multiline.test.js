@@ -207,7 +207,7 @@ describe('catch-rethrow', () => {
     assert.ok(ruleIds('a.cs', lines('} catch (e) { throw; }')).includes('catch-rethrow'));
     assert.ok(ruleIds('a.cs', lines('} catch (e) {', '  throw;')).includes('catch-rethrow'));
     assert.ok(ruleIds('a.cs', lines('} catch (Exception e) {', '  throw;')).includes('catch-rethrow'));
-    assert.ok(ruleIds('a.java', lines('} catch (IoException e) {', '  throw e;', '} finally {')).includes('catch-rethrow'));
+    assert.ok(ruleIds('a.java', lines('} catch (IOException e) {', '  throw e;', '} finally {')).includes('catch-rethrow'));
   });
   test('preserves a rethrow before a sibling Python handler', () => {
     for (const statement of ['raise', 'raise e']) {
@@ -228,7 +228,7 @@ describe('catch-rethrow', () => {
   });
   test('leaves a rethrow that lets one error type skip a later catch (calibration)', () => {
     assert.ok(!ruleIds('a.java', lines('} catch (RuntimeException e) {', '  throw e;', '} catch (Exception e) {')).includes('catch-rethrow'));
-    assert.ok(!ruleIds('a.java', lines('catch (IoException e)', '{', '  throw e;', '}', 'catch (Exception e) {')).includes('catch-rethrow'));
+    assert.ok(!ruleIds('a.java', lines('catch (IOException e)', '{', '  throw e;', '}', 'catch (Exception e) {')).includes('catch-rethrow'));
     assert.ok(!ruleIds('a.cs', lines('catch (OperationCanceledException)', '{', '  throw;', '}', 'catch (Exception e)')).includes('catch-rethrow'));
     assert.ok(!ruleIds('a.cs', lines('} catch (OperationCanceledException) { throw; }', 'catch (Exception e)')).includes('catch-rethrow'));
     assert.ok(!ruleIds('a.cs', lines('} catch (OperationCanceledException) { throw; } catch (Exception e) { Log(e); }')).includes('catch-rethrow'));
