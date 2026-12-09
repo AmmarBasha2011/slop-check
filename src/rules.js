@@ -330,7 +330,6 @@ const words = comment.toLowerCase().split(/[^a-z]+/);
 return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
 }
 
-
 function codeWords(code) {
   const words = new Set();
   const identifiers = code.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/);
