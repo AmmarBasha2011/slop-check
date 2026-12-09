@@ -252,12 +252,12 @@ function isEmptyCatch(ctx) {
     return true;
   }
   const opensBlock = CATCH_OPENS_BLOCK.exec(code);
-  if (opensBlock !== null && !isDeliberateCatchName(opensBlock[1]) && nextLine.startsWith('}')) {
+  if (opensBlock !== null && !isDeliberateCatchName(opensBlock[1], ctx.file.extension) && nextLine.startsWith('}')) {
     return true;
   }
   // Allman style: `catch (...)` with `{` on the next line.
   const noBrace = CATCH_NO_BRACE.exec(code);
-  if (noBrace !== null && !isDeliberateCatchName(noBrace[1])) {
+  if (noBrace !== null && !isDeliberateCatchName(noBrace[1], ctx.file.extension)) {
     const afterBrace = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
     return nextLine === '{' && afterBrace.startsWith('}');
   }
