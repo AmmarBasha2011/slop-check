@@ -69,22 +69,27 @@ const PLACEHOLDER_VALUES = [
   /(['"`])changeme\1/i,
 ];
 
-// A placeholder is a value someone was meant to replace, so it stands on its
-// own: `const key = "your-api-key-here"`, `TOKEN=YOUR_API_KEY`. The same words
-// inside a sentence are copy, not a leftover: placeholder="Paste in your API
-// key here" is what the field shows the user.
+// A placeholder is a value someone was meant to replace: "your-api-key-here",
+// `Bearer YOUR_API_KEY`, 'changeme'. Only the words written with spaces, such as
+// placeholder="Paste in your API key here", can be a sentence the user reads.
+// They are copy when another word comes right before them.
 const ASSIGNED = /[=:(\[,]\s*$/;
 const PROSE_BEFORE = /[A-Za-z]{2,}[.!?,]?\s+$/;
-const isPlaceholderValue = (text) => {
+
+function isPlaceholderValue(text) {
   for (const pattern of PLACEHOLDER_VALUES) {
     const match = pattern.exec(text);
-    if (match === null) continue;
+    if (match === null) {
+      continue;
+    }
     const before = text.slice(0, match.index);
-    if (!ASSIGNED.test(before) && PROSE_BEFORE.test(before)) continue;
-    return true;
+    const inSentence = match[0].includes(' ') && !ASSIGNED.test(before) && PROSE_BEFORE.test(before);
+    if (!inSentence) {
+      return true;
+    }
   }
   return false;
-};
+}
 
 // The copyright, registered and trademark signs count as pictographic in Unicode.
 const EMOJI = /(?![©®™])\p{Extended_Pictographic}/u;

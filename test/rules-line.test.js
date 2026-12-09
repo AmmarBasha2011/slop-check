@@ -195,6 +195,12 @@ describe('placeholder-value', () => {
     assertFlags('placeholder-value', 'a.js', 'const url = "<your-server-url>";');
     assertFlags('placeholder-value', 'a.py', 'password = "changeme"');
     assertFlags('placeholder-value', 'a.js', 'const secret = REPLACE_ME;');
+
+    // A placeholder after a word is still a value, not a sentence.
+    assertFlags('placeholder-value', 'a.js', "const headers = { Authorization: 'Bearer YOUR_API_KEY' };");
+    assertFlags('placeholder-value', 'a.sh', 'curl -H "Authorization: Bearer YOUR_API_TOKEN" https://api.example.com');
+    assertFlags('placeholder-value', 'a.js', "  return 'changeme';");
+    assertFlags('placeholder-value', 'a.py', 'PASSWORD = os.environ.get("DB_PASSWORD") or "changeme"');
   });
   test('leaves docs, examples and tests alone', () => {
     assertClean('placeholder-value', 'README.md', 'export TOKEN=YOUR_API_KEY');
