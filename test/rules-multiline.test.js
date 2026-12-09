@@ -92,11 +92,17 @@ describe('empty-catch', () => {
   });
   test('still flags named catches in C++, C#, PHP, JS and Dart (#137)', () => {
     for (const [path, params] of [
+      ['a.cpp', 'const std::exception& e'],
+      // A name written right after the & or * is still a name (#144).
+      ['a.cpp', 'std::exception&e'],
+      ['a.cpp', 'std::exception*e'],
       ['a.cs', 'IOException e'],
+      ['a.php', 'Exception $e'],
       ['a.js', 'e'],
       ['a.dart', 'e'],
     ]) {
       assert.ok(ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), `${path}: ${params}`);
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), `${path}: ${params}`);
     }
   });
   test('leaves handled errors alone', () => {
