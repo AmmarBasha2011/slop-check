@@ -323,12 +323,11 @@ function anotherCatchFollows(ctx, code) {
   }
   const following = ctx.lookahead || [];
   return following.some((line) => NEXT_CATCH_LINE.test(line.text.trim()));
-} 
-  
-  function commentWords(comment) {
-  const words = comment.toLowerCase().split(/[^a-z]+/);
-  return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
 }
+
+function commentWords(comment) {
+const words = comment.toLowerCase().split(/[^a-z]+/);
+return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
 
 function codeWords(code) {
   const words = new Set();
