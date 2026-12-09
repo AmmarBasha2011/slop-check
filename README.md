@@ -375,8 +375,9 @@ Thank you to everyone who has made slop-check better:
 [yztutu](https://github.com/yztutu),
 [Shahid Shamim Shah](https://github.com/imshah-id),
 [KiranSinha](https://github.com/KiranSinha872),
-[Tanveer Singh](https://github.com/tanveerchana) and
-[Tira](https://github.com/dongheun89).
+[Tanveer Singh](https://github.com/tanveerchana),
+[Tira](https://github.com/dongheun89) and
+[LittlePhantom20](https://github.com/Phantom6Paradise7).
 
 Want your name here? Pick up a [good first issue](https://github.com/tisankanj/slop-check/labels/good%20first%20issue).
 If you have already contributed, starring the repo also helps other developers find it.
