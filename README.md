@@ -66,6 +66,8 @@ npx @tisankan/slop-check
 
 It compares your branch with `main` (or `master`, or `origin/HEAD`) and includes
 uncommitted changes to tracked files. New files count once you `git add` them.
+If it finds none of these bases, it says so on stderr and checks only uncommitted
+changes. Pass the base to check the branch: `slop-check trunk`.
 Needs Node.js 20 or newer. To install it once: `npm i -g @tisankan/slop-check`,
 then run `slop-check`.
 
@@ -174,14 +176,15 @@ slop-check checks these languages and file types:
 | `--` | SQL, Lua, Haskell |
 | Text | Markdown, MDX and plain text, checked for buzzwords only |
 
-Ruby checks also cover `Rakefile`, `Gemfile`, `.rake`, `.gemspec` and `.ru` files. PHP checks also cover `.phtml` templates.
-
 A few rules need to understand the code itself. `empty-catch` knows
-`catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C# and PHP, plus Python
-`except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape` covers
-TypeScript and Python. `debug-leftover` also knows Rust `dbg!`, Ruby `binding.pry`,
-`binding.irb` and `byebug`, PHP `var_dump`, `dd` and `dump`, and Python
-`print(f"{x=}")` and `print("here")`, each only in its own language. Files in other languages are skipped.
+`catch (e) {}` in JavaScript, TypeScript, Java, Kotlin, C#, C++, Dart and PHP,
+plus Python `except`, Go `if err != nil {}` and Ruby `rescue`. `type-escape`
+covers TypeScript and Python. `debug-leftover` also knows Rust `dbg!`, Ruby
+`binding.pry`, `binding.irb` and `byebug`, PHP `var_dump`, `dd` and `dump`, and
+Python `print(f"{x=}")` and `print("here")`, each only in its own language.
+Ruby checks also cover `Rakefile`, `Gemfile`, `.rake`, `.gemspec` and `.ru`
+files, and PHP checks also cover `.phtml` templates. Files in other languages
+are skipped.
 
 ## Quiet on human code
 
