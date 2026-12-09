@@ -240,7 +240,7 @@ To use slop-check with the [pre-commit](https://pre-commit.com) framework, add t
 ```yaml
 repos:
   - repo: https://github.com/tisankanj/slop-check
-    rev: v1.3.0
+    rev: v1.4.0
     hooks:
       - id: slop-check
         args: [--max-score, '30']
@@ -255,7 +255,7 @@ findings without a score limit, set `verbose: true` on the hook:
 ```yaml
 repos:
   - repo: https://github.com/tisankanj/slop-check
-    rev: v1.3.0
+    rev: v1.4.0
     hooks:
       - id: slop-check
         verbose: true
