@@ -110,8 +110,8 @@ const BUZZWORDS = [
 
 // `catch {}` without a name and `except ImportError: pass` are deliberate choices
 // in human code, so only a named catch or a broad Python except counts.
-const EMPTY_CATCH_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*\}/;
-const CATCH_OPENS_BLOCK = /\bcatch\s*\([^)]*\)\s*\{\s*$/;
+const EMPTY_CATCH_SAME_LINE = /\bcatch\s*\(([^)]*)\)\s*\{\s*\}/;
+const CATCH_OPENS_BLOCK = /\bcatch\s*\(([^)]*)\)\s*\{\s*$/;
 const GO_EMPTY_ERR_SAME_LINE = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*\}/;
 const GO_ERR_OPENS_BLOCK = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*$/;
 const BROAD_EXCEPT = String.raw`except(?:\s+(?:Exception|BaseException)(?:\s+as\s+\w+)?)?`;
@@ -215,6 +215,22 @@ function isEmptyRubyRescue(ctx, code) {
   return RUBY_RESCUE_OPENS.test(code) && rubyBodyIsEmpty(ctx.lookahead || []);
 }
 
+// A catch that names its error `_`, `_error`, `ignore` or `ignored` says the same thing as
+// `catch {}`: the error is dropped on purpose. Java writes the type first (`IOException ignored`)
+// and Kotlin writes the type after a colon (`_: IOException`).
+function isDeliberateCatchName(params) {
+  // Dart can also name the stack trace (`catch (e, stack)`), and the error is
+  // the first name, so read that one instead of the last.
+  const error = params.split(',')[0].trim();
+  if (error === '') {
+    return true;
+  }
+  const withoutType = error.split(/(?<!:):(?!:)/)[0].trim();
+  const tokens = withoutType.split(/\s+/);
+  const name = tokens[tokens.length - 1].replace(/^[$&*]+/, '');
+  return name === 'ignore' || name === 'ignored' || name.startsWith('_');
+}
+
 function isEmptyCatch(ctx) {
   if (ctx.isCommentLine) {
     return false;
@@ -230,7 +246,12 @@ function isEmptyCatch(ctx) {
   if (ctx.file.extension === 'rb') {
     return isEmptyRubyRescue(ctx, code);
   }
-  return EMPTY_CATCH_SAME_LINE.test(code) || (CATCH_OPENS_BLOCK.test(code) && nextLine.startsWith('}'));
+  const sameLine = EMPTY_CATCH_SAME_LINE.exec(code);
+  if (sameLine && !isDeliberateCatchName(sameLine[1])) {
+    return true;
+  }
+  const opensBlock = CATCH_OPENS_BLOCK.exec(code);
+  return opensBlock !== null && !isDeliberateCatchName(opensBlock[1]) && nextLine.startsWith('}');
 }
 
 function isCatchRethrow(ctx) {
