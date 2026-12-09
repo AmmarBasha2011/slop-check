@@ -387,7 +387,8 @@ export const RULES = [
     defaultOn: true,
     scope: 'line',
     message: 'Debug output left behind.',
-    appliesTo: (file) => isCodeFile(file) && !file.isTest && !isScriptFile(file),
+    // An example prints to show its output, so its `console.log` is the point (#73).
+    appliesTo: (file) => isCodeFile(file) && !file.isTest && !file.isExample && !isScriptFile(file),
     check: (ctx) => {
       if (ctx.isCommentLine) {
         return false;

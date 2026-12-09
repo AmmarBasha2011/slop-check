@@ -60,6 +60,12 @@ test('isExampleFile', () => {
   assert.equal(isExampleFile('.env.example'), true);
   assert.equal(isExampleFile('config/app.sample.json'), true);
   assert.equal(isExampleFile('src/examples.js'), false);
+  // A runnable sample lives in a folder as often as in a named file (#73).
+  for (const path of ['examples/basic/index.js', 'demo/app.js', 'fixtures/config.js', 'samples/a.js', 'demos/a.js', 'example/a.js', 'app/Example/Thing.ts']) {
+    assert.equal(isExampleFile(path), true, path);
+  }
+  assert.equal(isExampleFile('src/examples-list.js'), false);
+  assert.equal(isExampleFile('src/exampleThing.js'), false);
 });
 
 test('isTestFile knows Go, Python and Ruby test layouts', () => {

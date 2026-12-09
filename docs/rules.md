@@ -115,8 +115,8 @@ except ValueError as e:
 
 ## debug-leftover
 
-Medium. On by default. Skips test files and files in `scripts/`, `script/`,
-`bin/`, `tools/` and `cli/`.
+Medium. On by default. Skips test files, example files and files in `scripts/`,
+`script/`, `bin/`, `tools/` and `cli/`.
 
 Catches `debugger`, `breakpoint()`, `pdb.set_trace()`, `console.debug(...)`,
 `console.log('label:', value)` and `console.log` calls whose text says `debug`,
@@ -227,8 +227,10 @@ user.password = input.password;
 
 ## placeholder-value
 
-Medium. On by default. Skips markdown, test files and files such as
-`.env.example` or `config.sample.json`.
+Medium. On by default. Skips markdown, test files, example files and files such
+as `.env.example` or `config.sample.json`. An example file is one named
+`*.example.*` or `*.sample.*`, or any file inside an `example`, `examples`,
+`sample`, `samples`, `demo`, `demos` or `fixtures` folder.
 
 Catches values like `your-api-key-here`, `YOUR_API_KEY`, `"<your-server-url>"`,
 `REPLACE_ME` and `"changeme"` in code.

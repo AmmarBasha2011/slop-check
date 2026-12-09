@@ -67,5 +67,12 @@ export function isTestFile(path) {
 
 export function isExampleFile(path) {
   const parts = baseName(path).toLowerCase().split('.');
-  return parts.includes('example') || parts.includes('sample');
+  if (parts.includes('example') || parts.includes('sample')) {
+    return true;
+  }
+  // Runnable samples live in a folder as often as in a named file: `examples/basic/index.js`,
+  // `demo/app.js`, `fixtures/config.js`. They hold `YOUR_API_KEY` and print on purpose, so every
+  // edit to one used to add findings (#73).
+  const folders = path.toLowerCase().split('/').slice(0, -1);
+  return ['example', 'examples', 'sample', 'samples', 'demo', 'demos', 'fixtures'].some((folder) => folders.includes(folder));
 }
