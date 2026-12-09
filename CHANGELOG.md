@@ -19,6 +19,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 - `empty-catch` reads the first name in a Dart catch clause, so `catch (e, _) {}` is flagged
   again and `catch (_, stack) {}` is left alone.
+- Long Action reports keep complete lines and show the severity counts and highest-priority
+  findings first. The job log still has the full report (#95).
 - `empty-catch` recognizes deliberate PHP names such as `$ignored` and `$_`, and C++ names
   after a qualified type such as `const std::exception& ignored` (#135).
 - `empty-catch` no longer flags a catch whose name says the error is dropped on purpose: `_`,

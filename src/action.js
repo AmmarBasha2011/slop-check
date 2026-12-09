@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { loadConfig } from './config.js';
 import { commitExists, findRepoRoot, isShallowRepository, SlopCheckError } from './git.js';
-import { formatText } from './report.js';
+import { countBySeverity, formatText } from './report.js';
 import { runCheck } from './run.js';
 import { badgeMarkdown } from './score.js';
 
@@ -125,11 +125,26 @@ function writeAnnotations(findings) {
   }
 }
 
-function buildReport(result) {
-  let text = formatText(result, { color: false });
-  if (text.length > MAX_REPORT_LENGTH) {
-    text = `${text.slice(0, MAX_REPORT_LENGTH)}\n... report cut short, run slop-check locally for the rest.\n`;
+function shortenReport(findings) {
+  const footer = '... report cut short; see the full report in the job log.';
+  const lines = [countBySeverity(findings), ''];
+  let remaining = MAX_REPORT_LENGTH - lines.join('\n').length - 1 - footer.length;
+  for (const finding of [...findings].sort((a, b) => b.weight - a.weight)) {
+    const location = finding.file ? `${finding.file}:${finding.line}` : `commit ${finding.commit}`;
+    const row = `${location}  ${finding.rule}  ${finding.message}`;
+    if (row.length + 1 > remaining) {
+      break;
+    }
+    lines.push(row);
+    remaining -= row.length + 1;
   }
+  lines.push(footer);
+  return lines.join('\n');
+}
+
+function buildReport(result) {
+  const fullText = formatText(result, { color: false });
+  const text = fullText.length > MAX_REPORT_LENGTH ? shortenReport(result.findings) : fullText;
   const fence = codeFence(text);
   return [
     MARKER,
