@@ -69,6 +69,28 @@ const PLACEHOLDER_VALUES = [
   /(['"`])changeme\1/i,
 ];
 
+// A placeholder is a value someone was meant to replace: "your-api-key-here",
+// `Bearer YOUR_API_KEY`, 'changeme'. Only the words written with spaces, such as
+// placeholder="Paste in your API key here", can be a sentence the user reads.
+// They are copy when another word comes right before them.
+const ASSIGNED = /[=:(\[,]\s*$/;
+const PROSE_BEFORE = /[A-Za-z]{2,}[.!?,]?\s+$/;
+
+function isPlaceholderValue(text) {
+  for (const pattern of PLACEHOLDER_VALUES) {
+    const match = pattern.exec(text);
+    if (match === null) {
+      continue;
+    }
+    const before = text.slice(0, match.index);
+    const inSentence = match[0].includes(' ') && !ASSIGNED.test(before) && PROSE_BEFORE.test(before);
+    if (!inSentence) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // The copyright, registered and trademark signs count as pictographic in Unicode.
 const EMOJI = /(?![©®™])\p{Extended_Pictographic}/u;
 const EMOJI_AT_START = /^(?![©®™])\p{Extended_Pictographic}/u;
@@ -438,7 +460,7 @@ export const RULES = [
     scope: 'line',
     message: 'Placeholder value left in real code.',
     appliesTo: (file) => isCodeFile(file) && !file.isTest && !file.isExample,
-    check: (ctx) => !ctx.isCommentLine && matchesAny(ctx.text, PLACEHOLDER_VALUES),
+    check: (ctx) => !ctx.isCommentLine && isPlaceholderValue(ctx.text),
   },
   {
     id: 'restating-comment',
