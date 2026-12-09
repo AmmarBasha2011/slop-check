@@ -24,8 +24,8 @@ describe('empty-catch', () => {
     assert.ok(ruleIds('a.go', lines('if err != nil {}')).includes('empty-catch'));
     assert.ok(ruleIds('a.go', lines('if err != nil { }')).includes('empty-catch'));
     assert.ok(ruleIds('a.go', lines('if err != nil {', '}')).includes('empty-catch'));
-        assert.ok(ruleIds('a.go', lines('if err := write(); err != nil {', '}')).includes('empty-catch'));
-        assert.ok(ruleIds('a.go', lines('if err := read(); err != nil {}')).includes('empty-catch'));  
+    assert.ok(ruleIds('a.go', lines('if err := write(); err != nil {', '}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.go', lines('if err := read(); err != nil {}')).includes('empty-catch'));
     assert.ok(ruleIds('a.cs', lines('} catch (Exception e)', '{', '}')).includes('empty-catch'));
     assert.ok(ruleIds('a.java', lines('} catch (Exception e)', '{', '}')).includes('empty-catch'));
   });
@@ -122,7 +122,7 @@ describe('empty-catch', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) {', '  log(e);')).includes('empty-catch'));
     assert.ok(!ruleIds('a.go', lines('if err != nil { return err }')).includes('empty-catch'));
     assert.ok(!ruleIds('a.go', lines('if err != nil {', '  return err')).includes('empty-catch'));
-        assert.ok(!ruleIds('a.go', lines('if err := run(); err != nil {', '  return err')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.go', lines('if err := run(); err != nil {', '  return err')).includes('empty-catch'));
     assert.ok(!ruleIds('a.go', lines('if err != nil {', '} else {', '  fallback()', '}')).includes('empty-catch'));
     assert.ok(!ruleIds('a.cs', lines('} catch (Exception e)', '{', '  Log(e);', '}')).includes('empty-catch'));
     assert.ok(!ruleIds('a.cs', lines('} catch (Exception e)', '{', '  // ignore: not found yet', '}')).includes('empty-catch'));
