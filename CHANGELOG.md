@@ -17,6 +17,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `empty-catch` recognizes deliberate PHP names such as `$ignored` and `$_`, and C++ names
+  after a qualified type such as `const std::exception& ignored` (#135).
 - `empty-catch` no longer flags a catch whose name says the error is dropped on purpose: `_`,
   `_error`, `ignore` or `ignored`, including Java's `catch (IOException ignored)` and Kotlin's
   `catch (_: IOException)`. `catch (e) {}` is still flagged

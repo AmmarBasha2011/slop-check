@@ -45,6 +45,35 @@ describe('empty-catch', () => {
     assert.ok(ruleIds('a.java', lines('try { close(); } catch (IOException e) {}')).includes('empty-catch'));
     assert.ok(ruleIds('a.kt', lines('fun run() { try { close() } catch (e: IOException) {} }')).includes('empty-catch'));
   });
+  test('leaves deliberate PHP catch names alone (#135)', () => {
+    for (const name of ['$ignore', '$ignored', '$_', '$_error']) {
+      assert.ok(!ruleIds('a.php', lines(`} catch (Exception ${name}) {}`)).includes('empty-catch'), name);
+      assert.ok(!ruleIds('a.php', lines(`} catch (Throwable ${name}) {`, '}')).includes('empty-catch'), name);
+    }
+  });
+  test('leaves deliberate C++ catch names alone (#135)', () => {
+    for (const params of [
+      'const std::exception& ignored',
+      'std::exception &ignored',
+      'std::exception *ignored',
+      'const std::exception& ignore',
+      'const std::exception& _error',
+    ]) {
+      assert.ok(!ruleIds('a.cpp', lines(`} catch (${params}) {}`)).includes('empty-catch'), params);
+      assert.ok(!ruleIds('a.cpp', lines(`} catch (${params}) {`, '}')).includes('empty-catch'), params);
+    }
+  });
+  test('still flags real PHP and C++ catch names (#135)', () => {
+    for (const [path, params] of [
+      ['a.php', 'Exception $e'],
+      ['a.cpp', 'const std::exception& e'],
+      ['a.cpp', 'std::exception &error'],
+      ['a.cpp', 'std::ignored& error'],
+    ]) {
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), params);
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), params);
+    }
+  });
   test('leaves handled errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { log(e) }')).includes('empty-catch'));
     assert.ok(!ruleIds('a.js', lines('} catch (e) {', '  log(e);')).includes('empty-catch'));
