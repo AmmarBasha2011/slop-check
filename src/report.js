@@ -32,7 +32,7 @@ function byFileThenLine(a, b) {
   return a.line - b.line;
 }
 
-function countBySeverity(findings) {
+export function countBySeverity(findings) {
   let high = 0;
   let medium = 0;
   let low = 0;

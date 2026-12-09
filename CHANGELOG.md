@@ -17,6 +17,9 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- Long Action reports keep complete lines and show the severity counts and highest-priority
+  findings first. The job log still has the full report (#95).
+
 - `empty-catch` recognizes deliberate PHP names such as `$ignored` and `$_`, and C++ names
   after a qualified type such as `const std::exception& ignored` (#135).
 - `empty-catch` no longer flags a catch whose name says the error is dropped on purpose: `_`,

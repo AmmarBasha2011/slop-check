@@ -346,6 +346,23 @@ test('a file name with backticks cannot close the report code block', async (t) 
   assert.match(summary, /^````+text$/m);
 });
 
+test('long Action reports keep complete lines, the counts and the highest finding', async (t) => {
+  const { repo, env } = setup(t, { inputs: { INPUT_ANNOTATIONS: 'false' } });
+  git(repo, 'mv', 'b.js', 'z-last.js');
+  commitFile(repo, 'a.js', 'debugger;\n'.repeat(3000));
+  const { calls, fetchFn } = fakeFetch([{ status: 200, json: [] }, { status: 201, json: {} }]);
+  const { output } = await captureStdout(() => runAction({ env, fetchFn, cwd: repo }));
+  const comment = calls.find((call) => call.method === 'POST').body.body;
+
+  assert.equal(readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8'), comment);
+  assert.ok(comment.length < 65536);
+  assert.match(comment, /1 high, 3000 medium, 0 low\./);
+  assert.match(comment, /^z-last\.js:3.*empty-catch/m);
+  assert.ok(comment.indexOf('z-last.js:3') < comment.indexOf('a.js:1'));
+  assert.match(comment, /Debug output left behind\.\n\.\.\. report cut short; see the full report in the job log\./);
+  assert.equal(output.match(/debug-leftover/g).length, 3000);
+});
+
 test('the action entry runs even when its path goes through a symlink', (t) => {
   const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'false' } });
   const root = fileURLToPath(new URL('..', import.meta.url));
