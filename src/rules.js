@@ -206,9 +206,9 @@ function isDeliberateCatchName(params) {
   if (cleaned === '') {
     return true;
   }
-  const withoutType = cleaned.split(':')[0].trim();
+  const withoutType = cleaned.split(/(?<!:):(?!:)/)[0].trim();
   const tokens = withoutType.split(/\s+/);
-  const name = tokens[tokens.length - 1];
+  const name = tokens[tokens.length - 1].replace(/^[$&*]+/, '');
   return name === 'ignore' || name === 'ignored' || name.startsWith('_');
 }
 
