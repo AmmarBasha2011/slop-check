@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { loadConfig } from './config.js';
 import { commitExists, findRepoRoot, isShallowRepository, SlopCheckError } from './git.js';
-import { formatText } from './report.js';
+import { countBySeverity, formatText } from './report.js';
 import { runCheck } from './run.js';
 import { badgeMarkdown } from './score.js';
 
@@ -29,12 +29,13 @@ function parseBooleanInput(raw) {
 }
 
 function readInputs(env) {
+  const comment = (env.INPUT_COMMENT || '').trim().toLowerCase();
   const maxScoreText = (env['INPUT_MAX-SCORE'] || '').trim();
   return {
     // Number('0x1e') is 30 and Number('1e1') is 10, so only digits count. An
     // empty input leaves the choice of limit to the project configuration.
     maxScore: maxScoreText === '' ? null : (/^\d+$/.test(maxScoreText) ? Number(maxScoreText) : NaN),
-    comment: parseBooleanInput(env.INPUT_COMMENT),
+    comment: comment === 'on-findings' ? comment : parseBooleanInput(comment),
     annotations: parseBooleanInput(env.INPUT_ANNOTATIONS),
     token: env['INPUT_GITHUB-TOKEN'] || '',
   };
@@ -124,11 +125,26 @@ function writeAnnotations(findings) {
   }
 }
 
-function buildReport(result) {
-  let text = formatText(result, { color: false });
-  if (text.length > MAX_REPORT_LENGTH) {
-    text = `${text.slice(0, MAX_REPORT_LENGTH)}\n... report cut short, run slop-check locally for the rest.\n`;
+function shortenReport(findings) {
+  const footer = '... report cut short; see the full report in the job log.';
+  const lines = [countBySeverity(findings), ''];
+  let remaining = MAX_REPORT_LENGTH - lines.join('\n').length - 1 - footer.length;
+  for (const finding of [...findings].sort((a, b) => b.weight - a.weight)) {
+    const location = finding.file ? `${finding.file}:${finding.line}` : `commit ${finding.commit}`;
+    const row = `${location}  ${finding.rule}  ${finding.message}`;
+    if (row.length + 1 > remaining) {
+      break;
+    }
+    lines.push(row);
+    remaining -= row.length + 1;
   }
+  lines.push(footer);
+  return lines.join('\n');
+}
+
+function buildReport(result) {
+  const fullText = formatText(result, { color: false });
+  const text = fullText.length > MAX_REPORT_LENGTH ? shortenReport(result.findings) : fullText;
   const fence = codeFence(text);
   return [
     MARKER,
@@ -171,7 +187,7 @@ async function findOwnComment(comments, getTokenLogin) {
   return undefined;
 }
 
-async function upsertComment(env, inputs, prNumber, body, fetchFn) {
+async function upsertComment(env, inputs, prNumber, body, fetchFn, createIfMissing) {
   const apiRoot = env.GITHUB_API_URL || 'https://api.github.com';
   const api = `${apiRoot}/repos/${env.GITHUB_REPOSITORY}`;
   const headers = {
@@ -216,6 +232,9 @@ async function upsertComment(env, inputs, prNumber, body, fetchFn) {
     page = next ? new URL(next[1], url).href : null;
   }
 
+  if (!existing && !createIfMissing) {
+    return null;
+  }
   const request = existing
     ? { url: `${api}/issues/comments/${existing.id}`, method: 'PATCH' }
     : { url: `${api}/issues/${prNumber}/comments`, method: 'POST' };
@@ -237,7 +256,7 @@ export async function runAction({ env, fetchFn, cwd }) {
       throw new SlopCheckError('max-score must be a whole number from 0 to 100');
     }
     if (inputs.comment === null) {
-      throw new SlopCheckError('comment must be true or false');
+      throw new SlopCheckError('comment must be true or false, or on-findings');
     }
     if (inputs.annotations === null) {
       throw new SlopCheckError('annotations must be true or false');
@@ -259,7 +278,7 @@ export async function runAction({ env, fetchFn, cwd }) {
       throw error;
     }
     process.stdout.write(`::error::slop-check: ${error.message}\n`);
-    return { score: null, failed: true };
+    return { score: null, failed: true, exitCode: 2 };
   }
 
   writeLog(formatText(result, { color: false }));
@@ -279,7 +298,8 @@ export async function runAction({ env, fetchFn, cwd }) {
   if (inputs.comment && prNumber && inputs.token) {
     let failedStatus;
     try {
-      failedStatus = await upsertComment(env, inputs, prNumber, report, fetchFn);
+      const createIfMissing = inputs.comment === true || result.findings.length > 0;
+      failedStatus = await upsertComment(env, inputs, prNumber, report, fetchFn, createIfMissing);
     } catch (error) {
       failedStatus = error.message;
     }

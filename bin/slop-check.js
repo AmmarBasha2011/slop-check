@@ -138,6 +138,11 @@ function main() {
     mode = 'all';
   }
   const result = runCheck({ cwd: process.cwd(), mode, ref: parsed.positionals[0], config });
+  if (result.baseMissing) {
+    process.stderr.write(
+      'slop-check: no base branch found, checking uncommitted changes only. Pass a base, for example: slop-check trunk\n',
+    );
+  }
   const maxScore = flagMaxScore === null ? config.maxScore : flagMaxScore;
   const passed = maxScore === null || result.score <= maxScore;
 

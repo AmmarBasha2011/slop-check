@@ -43,7 +43,14 @@ const HISTORY_NEXT_WORDS = [
   'redundant', 'old',
 ];
 
-const NARRATION = /^(?:let me|now let[’']s|as requested|as you requested|i[’']ve|i have|i[’']ll)/i;
+const NARRATION_PAST_VERBS = 'added|updated|fixed|removed|changed|implemented|created|refactored|modified|replaced|moved|adjusted|ensured|handled|wrapped|extracted|simplified|cleaned|restored|rewritten|switched|introduced|made|renamed|converted|included|optimized|corrected|improved';
+const NARRATION_FUTURE_VERBS = 'add|update|fix|remove|change|implement|create|refactor|modify|replace|move|adjust|ensure|handle|wrap|extract|simplify|clean|restore|rewrite|switch|introduce|make|rename|convert|include|optimize|correct|improve';
+// The assistant often puts a word such as "also" or "now" before the verb.
+const NARRATION_FILLER = String.raw`(?:(?:also|now|just|gone ahead and)\s+)?`;
+const NARRATION = new RegExp(
+  String.raw`^(?:let me\b|now let[’']s|as requested|as you requested|(?:i[’']ve|i have)\s+${NARRATION_FILLER}(?:${NARRATION_PAST_VERBS})\b|i[’']ll\s+${NARRATION_FILLER}(?:${NARRATION_FUTURE_VERBS})\b)`,
+  'i',
+);
 
 const DISCLAIMERS = [
   /\bin a real(?:[- ]world)? (?:app|application|project|scenario|system|implementation)\b/i,
@@ -86,9 +93,9 @@ const BUZZWORDS = [
 
 // `catch {}` without a name and `except ImportError: pass` are deliberate choices
 // in human code, so only a named catch or a broad Python except counts.
-const EMPTY_CATCH_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*\}/;
-const CATCH_OPENS_BLOCK = /\bcatch\s*\([^)]*\)\s*\{\s*$/;
-const CATCH_NO_BRACE = /\bcatch\s*\([^)]*\)\s*$/;
+const EMPTY_CATCH_SAME_LINE = /\bcatch\s*\(([^)]*)\)\s*\{\s*\}/;
+const CATCH_OPENS_BLOCK = /\bcatch\s*\(([^)]*)\)\s*\{\s*$/;
+const CATCH_NO_BRACE = /\bcatch\s*\(([^)]*)\)\s*$/;
 const GO_EMPTY_ERR_SAME_LINE = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*\}/;
 const GO_ERR_OPENS_BLOCK = /\bif\s+(?:err\s*(?::=|=)[^;]+;\s*)?err\s*!=\s*nil\s*\{\s*$/;
 const BROAD_EXCEPT = String.raw`except(?:\s+(?:Exception|BaseException)(?:\s+as\s+\w+)?)?`;
@@ -108,7 +115,6 @@ const RUBY_END_LINE = /^end\s*(?:#.*)?$/;
 const RETHROW_SAME_LINE = /\bcatch\s*\(\s*(\w+)\s*\)\s*\{\s*throw\s+(\w+)\s*;?\s*\}/;
 const CATCH_WITH_NAME_OPENS = /\bcatch\s*\(\s*(\w+)\s*\)\s*\{\s*$/;
 const RETHROW_BARE_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*throw\s*;\s*\}/;
-const CATCH_NAME_OPENS = /\bcatch\s*\([^)]*?(\w+)\s*\)\s*\{\s*$/;
 const CATCH_NAME_NO_BRACE = /\bcatch\s*\([^)]*?(\w+)\s*\)\s*$/;
 
 const AI_ATTRIBUTION = [
@@ -195,6 +201,37 @@ function isEmptyRubyRescue(ctx, code) {
   return RUBY_RESCUE_OPENS.test(code) && rubyBodyIsEmpty(ctx.lookahead || []);
 }
 
+const CPP_EXTS = new Set(['cpp', 'cc', 'cxx', 'hpp', 'hh', 'hxx', 'h']);
+
+function isTypeOnlyCatch(error, ext) {
+  if (ext === 'php') {
+    return !error.includes('$');
+  }
+  if (ext === 'cs') {
+    return !/\s/.test(error);
+  }
+  if (CPP_EXTS.has(ext)) {
+    return error === '...' || /[&*]$/.test(error) || !/\s/.test(error.replace(/^const\s+/, ''));
+  }
+  return false;
+}
+
+// A catch that names its error `_`, `_error`, `ignore` or `ignored` says the same thing as
+// `catch {}`: the error is dropped on purpose. Java writes the type first (`IOException ignored`)
+// and Kotlin writes the type after a colon (`_: IOException`).
+function isDeliberateCatchName(params, ext) {
+  // Dart can also name the stack trace (`catch (e, stack)`), and the error is
+  // the first name, so read that one instead of the last.
+  const error = params.split(',')[0].trim();
+  if (error === '' || isTypeOnlyCatch(error, ext)) {
+    return true;
+  }
+  const withoutType = error.split(/(?<!:):(?!:)/)[0].trim();
+  const tokens = withoutType.split(/\s+/);
+  const name = tokens[tokens.length - 1].replace(/^[$&*]+/, '');
+  return name === 'ignore' || name === 'ignored' || name.startsWith('_');
+}
+
 function isEmptyCatch(ctx) {
   if (ctx.isCommentLine) {
     return false;
@@ -210,8 +247,21 @@ function isEmptyCatch(ctx) {
   if (ctx.file.extension === 'rb') {
     return isEmptyRubyRescue(ctx, code);
   }
-  const afterBrace = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
-  return EMPTY_CATCH_SAME_LINE.test(code) || (CATCH_OPENS_BLOCK.test(code) && nextLine.startsWith('}')) || (CATCH_NO_BRACE.test(code) && nextLine === '{' && afterBrace.startsWith('}'));
+  const sameLine = EMPTY_CATCH_SAME_LINE.exec(code);
+  if (sameLine && !isDeliberateCatchName(sameLine[1], ctx.file.extension)) {
+    return true;
+  }
+  const opensBlock = CATCH_OPENS_BLOCK.exec(code);
+  if (opensBlock !== null && !isDeliberateCatchName(opensBlock[1]) && nextLine.startsWith('}')) {
+    return true;
+  }
+  // Allman style: `catch (...)` with `{` on the next line.
+  const noBrace = CATCH_NO_BRACE.exec(code);
+  if (noBrace !== null && !isDeliberateCatchName(noBrace[1])) {
+    const afterBrace = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
+    return nextLine === '{' && afterBrace.startsWith('}');
+  }
+  return false;
 }
 
 function isCatchRethrow(ctx) {
@@ -225,6 +275,11 @@ function isCatchRethrow(ctx) {
     if (!opens) {
       return false;
     }
+    const following = ctx.lookahead.slice(1).find(line => line.text.trim() && !line.isCommentLine);
+    if (following && /^except\b/.test(following.text.trimStart())
+        && following.text.search(/\S/) === ctx.text.search(/\S/)) {
+      return false;
+    }
     const name = /\bas\s+(\w+)\s*$/.exec(opens[1]);
     return nextLine === 'raise' || (name !== null && nextLine === `raise ${name[1]}`);
   }
@@ -235,8 +290,8 @@ function isCatchRethrow(ctx) {
   if (RETHROW_BARE_SAME_LINE.test(code)) {
     return true;
   }
-  const opens = CATCH_NAME_OPENS.exec(code);
-if (opens !== null && (nextLine === 'throw;' || new RegExp(`^throw\s+${opens[1]}\s*;?$`).test(nextLine))) {
+  const opens = CATCH_WITH_NAME_OPENS.exec(code);
+if (opens !== null && (nextLine === 'throw;' || new RegExp(`^throw\\s+${opens[1]}\\s*;?$`).test(nextLine))) {
   return true;
 }
   const allman = CATCH_NAME_NO_BRACE.exec(code);

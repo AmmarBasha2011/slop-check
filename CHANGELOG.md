@@ -7,6 +7,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Added
 
+- The Action accepts `comment: on-findings` to create a PR comment only when there are findings (#47).
+
 - An unknown top-level key in `.slopcheckrc.json`, such as `maxscore` or `ignores`, now gives a
   warning, with a "Did you mean" hint when it is close to a real key
   ([#87](https://github.com/tisankanj/slop-check/issues/87)).
@@ -14,6 +16,25 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
   `Score 25 is above the limit of 3.`, and the JSON report gets `maxScore` and `passed`.
 
 ### Fixed
+
+- `empty-catch` reads the first name in a Dart catch clause, so `catch (e, _) {}` is flagged
+  again and `catch (_, stack) {}` is left alone.
+- Long Action reports keep complete lines and show the severity counts and highest-priority
+  findings first. The job log still has the full report (#95).
+- `empty-catch` recognizes deliberate PHP names such as `$ignored` and `$_`, and C++ names
+  after a qualified type such as `const std::exception& ignored` (#135).
+- `empty-catch` no longer flags a catch whose name says the error is dropped on purpose: `_`,
+  `_error`, `ignore` or `ignored`, including Java's `catch (IOException ignored)` and Kotlin's
+  `catch (_: IOException)`. `catch (e) {}` is still flagged
+  ([#74](https://github.com/tisankanj/slop-check/issues/74)).
+- `debug-leftover`, `type-escape` and the other rules that skip tests now skip the pytest layouts
+  (`tests.py`, `conftest.py`, `order_tests.py`), Cypress specs (`*.cy.ts`, a `cypress/` or `e2e/`
+  folder) and manual mocks in `__mocks__/`, instead of checking them as production code
+  ([#72](https://github.com/tisankanj/slop-check/issues/72)).
+- A Python rethrow before a sibling exception handler no longer triggers `catch-rethrow` (#128).
+
+- The GitHub Action exits 2 for invalid inputs and Git errors. A score above
+  `max-score` still exits 1 ([#125](https://github.com/tisankanj/slop-check/issues/125)).
 
 - In the GitHub Action, a broken `.slopcheckrc.json` now shows each config error as an
   `::error::` annotation in the run summary instead of only in the raw step log, and the

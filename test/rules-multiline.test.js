@@ -34,6 +34,73 @@ describe('empty-catch', () => {
     assert.ok(!ruleIds('a.py', lines('except ImportError:', '    pass')).includes('empty-catch'));
     assert.ok(!ruleIds('a.py', lines('except StopIteration: pass')).includes('empty-catch'));
   });
+  test('leaves a catch whose name says the error is dropped on purpose (#74)', () => {
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (_) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (_error) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (ignored) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.java', lines('    try { stream.close(); } catch (IOException ignored) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.kt', lines('  try { stream.close() } catch (_: IOException) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (ignore) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.java', lines('} catch (IOException ignored) {', '}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.dart', lines('  } catch (_, stack) {}')).includes('empty-catch'));
+  });
+  test('still flags a catch that names a real error (#74)', () => {
+    assert.ok(ruleIds('a.js', lines('} catch (e) {}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.js', lines('} catch (error) {', '}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.java', lines('try { close(); } catch (IOException e) {}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.kt', lines('fun run() { try { close() } catch (e: IOException) {} }')).includes('empty-catch'));
+    assert.ok(ruleIds('a.dart', lines('  } catch (e, _) {}')).includes('empty-catch'));
+  });
+  test('leaves deliberate PHP catch names alone (#135)', () => {
+    for (const name of ['$ignore', '$ignored', '$_', '$_error']) {
+      assert.ok(!ruleIds('a.php', lines(`} catch (Exception ${name}) {}`)).includes('empty-catch'), name);
+      assert.ok(!ruleIds('a.php', lines(`} catch (Throwable ${name}) {`, '}')).includes('empty-catch'), name);
+    }
+  });
+  test('leaves deliberate C++ catch names alone (#135)', () => {
+    for (const params of [
+      'const std::exception& ignored',
+      'std::exception &ignored',
+      'std::exception *ignored',
+      'const std::exception& ignore',
+      'const std::exception& _error',
+    ]) {
+      assert.ok(!ruleIds('a.cpp', lines(`} catch (${params}) {}`)).includes('empty-catch'), params);
+      assert.ok(!ruleIds('a.cpp', lines(`} catch (${params}) {`, '}')).includes('empty-catch'), params);
+    }
+  });
+  test('still flags real PHP and C++ catch names (#135)', () => {
+    for (const [path, params] of [
+      ['a.php', 'Exception $e'],
+      ['a.cpp', 'const std::exception& e'],
+      ['a.cpp', 'std::exception &error'],
+      ['a.cpp', 'std::ignored& error'],
+    ]) {
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), params);
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), params);
+    }
+  });
+  test('leaves type-only catches alone in C++, C# and PHP (#137)', () => {
+    for (const [path, params] of [
+      ['a.cpp', '...'],
+      ['a.cpp', 'const std::exception&'],
+      ['a.cpp', 'std::exception'],
+      ['a.cs', 'IOException'],
+      ['a.php', 'Exception'],
+    ]) {
+      assert.ok(!ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), `${path}: ${params}`);
+      assert.ok(!ruleIds(path, lines(`} catch (${params}) {`, '}')).includes('empty-catch'), `${path}: ${params}`);
+    }
+  });
+  test('still flags named catches in C++, C#, PHP, JS and Dart (#137)', () => {
+    for (const [path, params] of [
+      ['a.cs', 'IOException e'],
+      ['a.js', 'e'],
+      ['a.dart', 'e'],
+    ]) {
+      assert.ok(ruleIds(path, lines(`} catch (${params}) {}`)).includes('empty-catch'), `${path}: ${params}`);
+    }
+  });
   test('leaves handled errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { log(e) }')).includes('empty-catch'));
     assert.ok(!ruleIds('a.js', lines('} catch (e) {', '  log(e);')).includes('empty-catch'));
@@ -139,6 +206,17 @@ describe('catch-rethrow', () => {
     assert.ok(ruleIds('a.cs', lines('} catch (Exception e) { throw; }')).includes('catch-rethrow'));
     assert.ok(ruleIds('a.cs', lines('} catch (e) { throw; }')).includes('catch-rethrow'));
     assert.ok(ruleIds('a.cs', lines('} catch (e) {', '  throw;')).includes('catch-rethrow'));
+  });
+  test('preserves a rethrow before a sibling Python handler', () => {
+    for (const statement of ['raise', 'raise e']) {
+      const block = ['  except PermissionError as e:', '    ' + statement];
+      for (const handler of ['  except OSError:', '  except:']) {
+        assert.ok(!ruleIds('a.py', lines(...block, handler)).includes('catch-rethrow'));
+      }
+      for (const clause of ['  else:', '  finally:', 'except OSError:']) {
+        assert.ok(ruleIds('a.py', lines(...block, clause)).includes('catch-rethrow'));
+      }
+    }
   });
   test('leaves wrapped errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { throw new AppError(e) }')).includes('catch-rethrow'));

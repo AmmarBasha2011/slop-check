@@ -72,7 +72,7 @@ function mergeBase(cwd, ref) {
   }
 }
 
-function defaultBaseRef(cwd) {
+export function defaultBaseRef(cwd) {
   try {
     const originHead = git(['symbolic-ref', '--quiet', 'refs/remotes/origin/HEAD'], cwd).trim();
     if (refExists(cwd, originHead)) {
