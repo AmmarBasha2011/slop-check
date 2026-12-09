@@ -66,6 +66,10 @@ test('isExampleFile', () => {
   }
   assert.equal(isExampleFile('src/examples-list.js'), false);
   assert.equal(isExampleFile('src/exampleThing.js'), false);
+  // Under java/ or kotlin/ the folders are a package name, and com.example is a real app's package.
+  assert.equal(isExampleFile('src/main/java/com/example/demo/DemoApplication.java'), false);
+  assert.equal(isExampleFile('app/src/main/kotlin/com/example/myapp/MainActivity.kt'), false);
+  assert.equal(isExampleFile('examples/java/com/acme/Main.java'), true);
 });
 
 test('isTestFile knows Go, Python and Ruby test layouts', () => {

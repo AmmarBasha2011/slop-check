@@ -218,6 +218,7 @@ describe('placeholder-value', () => {
       assertClean('placeholder-value', path, "const apiKey = 'YOUR_API_KEY';");
     }
     assertFlags('placeholder-value', 'src/examples-list.js', "const apiKey = 'YOUR_API_KEY';");
+    assertFlags('placeholder-value', 'src/main/java/com/example/demo/DemoApplication.java', 'String apiKey = "YOUR_API_KEY";');
 
     assertClean('placeholder-value', 'a.js', 'const API_KEY_HERE_ENV = process.env.API_KEY;');
     assertClean('placeholder-value', 'a.js', "const hint = 'Add your key in settings';");

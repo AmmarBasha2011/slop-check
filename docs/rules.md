@@ -230,7 +230,8 @@ user.password = input.password;
 Medium. On by default. Skips markdown, test files, example files and files such
 as `.env.example` or `config.sample.json`. An example file is one named
 `*.example.*` or `*.sample.*`, or any file inside an `example`, `examples`,
-`sample`, `samples`, `demo`, `demos` or `fixtures` folder.
+`sample`, `samples`, `demo`, `demos` or `fixtures` folder. Folders under `java/`,
+`kotlin/`, `scala/` or `groovy/` are a package name, so `com/example/demo` is not one.
 
 Catches values like `your-api-key-here`, `YOUR_API_KEY`, `"<your-server-url>"`,
 `REPLACE_ME` and `"changeme"` in code.

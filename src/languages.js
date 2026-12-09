@@ -65,6 +65,9 @@ export function isTestFile(path) {
   return ['__tests__', '__mocks__', 'cypress', 'e2e', 'test', 'tests', 'spec'].some((folder) => folders.includes(folder));
 }
 
+const EXAMPLE_FOLDERS = ['example', 'examples', 'sample', 'samples', 'demo', 'demos', 'fixtures'];
+const JVM_SOURCE_FOLDERS = ['java', 'kotlin', 'scala', 'groovy'];
+
 export function isExampleFile(path) {
   const parts = baseName(path).toLowerCase().split('.');
   if (parts.includes('example') || parts.includes('sample')) {
@@ -74,5 +77,9 @@ export function isExampleFile(path) {
   // `demo/app.js`, `fixtures/config.js`. They hold `YOUR_API_KEY` and print on purpose, so every
   // edit to one used to add findings (#73).
   const folders = path.toLowerCase().split('/').slice(0, -1);
-  return ['example', 'examples', 'sample', 'samples', 'demo', 'demos', 'fixtures'].some((folder) => folders.includes(folder));
+  // Under `java/`, `kotlin/`, `scala/` or `groovy/` the folders are a package name.
+  // `com/example/demo` is the default package of a new Spring Boot or Android app, not a sample.
+  const packageStart = folders.findIndex((folder) => JVM_SOURCE_FOLDERS.includes(folder));
+  const outsidePackage = packageStart === -1 ? folders : folders.slice(0, packageStart);
+  return EXAMPLE_FOLDERS.some((folder) => outsidePackage.includes(folder));
 }
