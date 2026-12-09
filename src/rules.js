@@ -198,14 +198,29 @@ function isEmptyRubyRescue(ctx, code) {
   return RUBY_RESCUE_OPENS.test(code) && rubyBodyIsEmpty(ctx.lookahead || []);
 }
 
+const CPP_EXTS = new Set(['cpp', 'cc', 'cxx', 'hpp', 'hh', 'hxx', 'h']);
+
+function isTypeOnlyCatch(error, ext) {
+  if (ext === 'php') {
+    return !error.includes('$');
+  }
+  if (ext === 'cs') {
+    return !/\s/.test(error);
+  }
+  if (CPP_EXTS.has(ext)) {
+    return error === '...' || /[&*]$/.test(error) || !/\s/.test(error.replace(/^const\s+/, ''));
+  }
+  return false;
+}
+
 // A catch that names its error `_`, `_error`, `ignore` or `ignored` says the same thing as
 // `catch {}`: the error is dropped on purpose. Java writes the type first (`IOException ignored`)
 // and Kotlin writes the type after a colon (`_: IOException`).
-function isDeliberateCatchName(params) {
+function isDeliberateCatchName(params, ext) {
   // Dart can also name the stack trace (`catch (e, stack)`), and the error is
   // the first name, so read that one instead of the last.
   const error = params.split(',')[0].trim();
-  if (error === '') {
+  if (error === '' || isTypeOnlyCatch(error, ext)) {
     return true;
   }
   const withoutType = error.split(/(?<!:):(?!:)/)[0].trim();
@@ -230,11 +245,11 @@ function isEmptyCatch(ctx) {
     return isEmptyRubyRescue(ctx, code);
   }
   const sameLine = EMPTY_CATCH_SAME_LINE.exec(code);
-  if (sameLine && !isDeliberateCatchName(sameLine[1])) {
+  if (sameLine && !isDeliberateCatchName(sameLine[1], ctx.file.extension)) {
     return true;
   }
   const opensBlock = CATCH_OPENS_BLOCK.exec(code);
-  return opensBlock !== null && !isDeliberateCatchName(opensBlock[1]) && nextLine.startsWith('}');
+  return opensBlock !== null && !isDeliberateCatchName(opensBlock[1], ctx.file.extension) && nextLine.startsWith('}');
 }
 
 function isCatchRethrow(ctx) {
