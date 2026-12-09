@@ -113,9 +113,11 @@ const RUBY_RESCUE_SAME_LINE = new RegExp(String.raw`(?:^|[\s;])${RUBY_BROAD_RESC
 const RUBY_END_LINE = /^end\s*(?:#.*)?$/;
 
 const RETHROW_SAME_LINE = /\bcatch\s*\(\s*(\w+)\s*\)\s*\{\s*throw\s+(\w+)\s*;?\s*\}/;
-const CATCH_WITH_NAME_OPENS = /\bcatch\s*\(\s*(\w+)\s*\)\s*\{\s*$/;
 const RETHROW_BARE_SAME_LINE = /\bcatch\s*\([^)]*\)\s*\{\s*throw\s*;\s*\}/;
+const CATCH_NAME_OPENS = /\bcatch\s*\([^)]*?(\w+)\s*\)\s*\{\s*$/;
 const CATCH_NAME_NO_BRACE = /\bcatch\s*\([^)]*?(\w+)\s*\)\s*$/;
+const NEXT_CATCH_LINE = /^\}?\s*catch\b/;
+const NEXT_CATCH_SAME_LINE = /\{\s*throw\b[^}]*\}\s*catch\b/;
 
 const AI_ATTRIBUTION = [
   /^co-authored-by:.*\b(?:claude|copilot|cursor|chatgpt|openai|gemini|codeium|windsurf|devin)\b/i,
@@ -283,6 +285,15 @@ function isCatchRethrow(ctx) {
     const name = /\bas\s+(\w+)\s*$/.exec(opens[1]);
     return nextLine === 'raise' || (name !== null && nextLine === `raise ${name[1]}`);
   }
+  if (!rethrowsTheSameError(ctx, code, nextLine)) {
+    return false;
+  }
+  // A catch that only rethrows still matters when another catch follows it:
+  // it lets this error type skip the broader handler below.
+  return !anotherCatchFollows(ctx, code);
+}
+
+function rethrowsTheSameError(ctx, code, nextLine) {
   const sameLine = RETHROW_SAME_LINE.exec(code);
   if (sameLine) {
     return sameLine[1] === sameLine[2];
@@ -290,18 +301,31 @@ function isCatchRethrow(ctx) {
   if (RETHROW_BARE_SAME_LINE.test(code)) {
     return true;
   }
-  const opens = CATCH_WITH_NAME_OPENS.exec(code);
-if (opens !== null && (nextLine === 'throw;' || new RegExp(`^throw\\s+${opens[1]}\\s*;?$`).test(nextLine))) {
-  return true;
-}
+  const opens = CATCH_NAME_OPENS.exec(code);
+  if (opens !== null) {
+    return isRethrowOf(nextLine, opens[1]);
+  }
   const allman = CATCH_NAME_NO_BRACE.exec(code);
-  if (allman !== null) {
-    const throwLine = ctx.lookahead && ctx.lookahead[1] ? ctx.lookahead[1].text.trim() : '';
-                        return nextLine === '{' && (throwLine === 'throw;' || throwLine === `throw ${allman[1]};`);
+  const following = ctx.lookahead || [];
+  if (allman !== null && nextLine === '{' && following[1]) {
+    return isRethrowOf(following[1].text.trim(), allman[1]);
   }
   return false;
 }
 
+function isRethrowOf(line, name) {
+  return line === 'throw;' || new RegExp(`^throw\\s+${name}\\s*;?$`).test(line);
+}
+
+function anotherCatchFollows(ctx, code) {
+  if (NEXT_CATCH_SAME_LINE.test(code)) {
+    return true;
+  }
+  const following = ctx.lookahead || [];
+  return following.some((line) => NEXT_CATCH_LINE.test(line.text.trim()));
+} 
+  
+  
 function commentWords(comment) {
   const words = comment.toLowerCase().split(/[^a-z]+/);
   return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
