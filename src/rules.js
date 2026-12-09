@@ -325,8 +325,7 @@ function anotherCatchFollows(ctx, code) {
   return following.some((line) => NEXT_CATCH_LINE.test(line.text.trim()));
 } 
   
-  
-function commentWords(comment) {
+  function commentWords(comment) {
   const words = comment.toLowerCase().split(/[^a-z]+/);
   return words.filter((word) => word.length >= 3 && !STOP_WORDS.includes(word));
 }
