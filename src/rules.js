@@ -218,8 +218,9 @@ function isTypeOnlyCatch(error, ext) {
 // and Kotlin writes the type after a colon (`_: IOException`).
 function isDeliberateCatchName(params, ext) {
   // Dart can also name the stack trace (`catch (e, stack)`), and the error is
-  // the first name, so read that one instead of the last.
-  const error = params.split(',')[0].trim();
+  // the first name, so read that one instead of the last. Only Dart has a second
+  // name; elsewhere a comma sits inside a type such as `std::pair<int, int>` (#141).
+  const error = (ext === 'dart' ? params.split(',')[0] : params).trim();
   if (error === '' || isTypeOnlyCatch(error, ext)) {
     return true;
   }
