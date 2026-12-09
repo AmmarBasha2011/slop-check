@@ -38,12 +38,16 @@ describe('empty-catch', () => {
     assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (ignored) {}')).includes('empty-catch'));
     assert.ok(!ruleIds('a.java', lines('    try { stream.close(); } catch (IOException ignored) {}')).includes('empty-catch'));
     assert.ok(!ruleIds('a.kt', lines('  try { stream.close() } catch (_: IOException) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (ignore) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.java', lines('} catch (IOException ignored) {', '}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.dart', lines('  } catch (_, stack) {}')).includes('empty-catch'));
   });
   test('still flags a catch that names a real error (#74)', () => {
     assert.ok(ruleIds('a.js', lines('} catch (e) {}')).includes('empty-catch'));
     assert.ok(ruleIds('a.js', lines('} catch (error) {', '}')).includes('empty-catch'));
     assert.ok(ruleIds('a.java', lines('try { close(); } catch (IOException e) {}')).includes('empty-catch'));
     assert.ok(ruleIds('a.kt', lines('fun run() { try { close() } catch (e: IOException) {} }')).includes('empty-catch'));
+    assert.ok(ruleIds('a.dart', lines('  } catch (e, _) {}')).includes('empty-catch'));
   });
   test('leaves deliberate PHP catch names alone (#135)', () => {
     for (const name of ['$ignore', '$ignored', '$_', '$_error']) {

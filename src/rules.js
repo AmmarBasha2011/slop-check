@@ -202,11 +202,13 @@ function isEmptyRubyRescue(ctx, code) {
 // `catch {}`: the error is dropped on purpose. Java writes the type first (`IOException ignored`)
 // and Kotlin writes the type after a colon (`_: IOException`).
 function isDeliberateCatchName(params) {
-  const cleaned = params.trim();
-  if (cleaned === '') {
+  // Dart can also name the stack trace (`catch (e, stack)`), and the error is
+  // the first name, so read that one instead of the last.
+  const error = params.split(',')[0].trim();
+  if (error === '') {
     return true;
   }
-  const withoutType = cleaned.split(/(?<!:):(?!:)/)[0].trim();
+  const withoutType = error.split(/(?<!:):(?!:)/)[0].trim();
   const tokens = withoutType.split(/\s+/);
   const name = tokens[tokens.length - 1].replace(/^[$&*]+/, '');
   return name === 'ignore' || name === 'ignored' || name.startsWith('_');
