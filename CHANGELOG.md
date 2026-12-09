@@ -17,6 +17,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ### Fixed
 
+- `empty-catch` no longer flags a catch whose name says the error is dropped on purpose: `_`,
+  `_error`, `ignore` or `ignored`, including Java's `catch (IOException ignored)` and Kotlin's
+  `catch (_: IOException)`. `catch (e) {}` is still flagged
+  ([#74](https://github.com/tisankanj/slop-check/issues/74)).
 - A Python rethrow before a sibling exception handler no longer triggers `catch-rethrow` (#128).
 
 - The GitHub Action exits 2 for invalid inputs and Git errors. A score above

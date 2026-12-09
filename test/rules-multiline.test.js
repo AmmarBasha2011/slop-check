@@ -32,6 +32,19 @@ describe('empty-catch', () => {
     assert.ok(!ruleIds('a.py', lines('except ImportError:', '    pass')).includes('empty-catch'));
     assert.ok(!ruleIds('a.py', lines('except StopIteration: pass')).includes('empty-catch'));
   });
+  test('leaves a catch whose name says the error is dropped on purpose (#74)', () => {
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (_) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (_error) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.js', lines('try { return JSON.parse(text); } catch (ignored) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.java', lines('    try { stream.close(); } catch (IOException ignored) {}')).includes('empty-catch'));
+    assert.ok(!ruleIds('a.kt', lines('  try { stream.close() } catch (_: IOException) {}')).includes('empty-catch'));
+  });
+  test('still flags a catch that names a real error (#74)', () => {
+    assert.ok(ruleIds('a.js', lines('} catch (e) {}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.js', lines('} catch (error) {', '}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.java', lines('try { close(); } catch (IOException e) {}')).includes('empty-catch'));
+    assert.ok(ruleIds('a.kt', lines('fun run() { try { close() } catch (e: IOException) {} }')).includes('empty-catch'));
+  });
   test('leaves handled errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { log(e) }')).includes('empty-catch'));
     assert.ok(!ruleIds('a.js', lines('} catch (e) {', '  log(e);')).includes('empty-catch'));
