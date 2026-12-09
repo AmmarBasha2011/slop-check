@@ -57,7 +57,7 @@ export function isTestFile(path) {
   }
   // pytest keeps `tests.py`, `conftest.py` and `order_tests.py` beside the code, and Cypress keeps
   // `.cy.ts` files anywhere. Jest and Vitest keep manual mocks in `__mocks__/`.
-  if (/(?:^|_)tests?\.py$/.test(name) || /^conftest\.py$/.test(name) || /\.cy\.[jt]sx?$/.test(name)) {
+  if (/(?:^|_)tests\.py$/.test(name) || /^conftest\.py$/.test(name) || /\.cy\.[jt]sx?$/.test(name)) {
     return true;
   }
   // PHP projects that follow the Symfony layout keep their tests in Tests/.
