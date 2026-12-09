@@ -88,17 +88,25 @@ test('on-findings creates a comment only for findings and refreshes a stale repo
   const { repo, env } = setup(t, { inputs: { INPUT_COMMENT: 'on-findings' } });
   const first = fakeFetch([]);
   await quietly(() => runAction({ env, fetchFn: first.fetchFn, cwd: repo }));
-  assert.deepEqual(first.calls.map(call => call.method), ['GET', 'POST']);
+  assert.deepEqual(first.calls.map((call) => call.method), ['GET', 'POST']);
 
   commitFile(repo, 'b.js', 'export const answer = 42;\n');
   const clean = fakeFetch([]);
   await quietly(() => runAction({ env, fetchFn: clean.fetchFn, cwd: repo }));
-  assert.deepEqual(clean.calls.map(call => call.method), ['GET']);
+  assert.deepEqual(clean.calls.map((call) => call.method), ['GET']);
 
   const stale = fakeFetch([{ status: 200, json: [{ id: 42, body: MARKER, user: BOT }] }]);
   await quietly(() => runAction({ env, fetchFn: stale.fetchFn, cwd: repo }));
-  assert.deepEqual(stale.calls.map(call => call.method), ['GET', 'PATCH']);
+  assert.deepEqual(stale.calls.map((call) => call.method), ['GET', 'PATCH']);
   assert.match(stale.calls[1].body.body, /Slop score: 0\/100/);
+});
+
+test('comment true still creates a comment on a clean PR', async (t) => {
+  const { repo, env } = setup(t);
+  commitFile(repo, 'b.js', 'export const answer = 42;\n');
+  const { calls, fetchFn } = fakeFetch([]);
+  await quietly(() => runAction({ env, fetchFn, cwd: repo }));
+  assert.deepEqual(calls.map((call) => call.method), ['GET', 'POST']);
 });
 
 test('updates the existing marked comment', async (t) => {
