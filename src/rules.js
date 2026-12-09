@@ -301,9 +301,10 @@ function isCatchRethrow(ctx) {
     if (!opens) {
       return false;
     }
-    const following = ctx.lookahead.slice(1).find(line => line.text.trim() && !line.isCommentLine);
-    if (following && /^except\b/.test(following.text.trimStart())
-        && following.text.search(/\S/) === ctx.text.search(/\S/)) {
+    // A re-raise before a sibling except lets that error skip the broader handler.
+    const following = ctx.lookahead.slice(1).find((line) => line.text.trim() && !line.isCommentLine);
+    const sameIndent = following && following.text.search(/\S/) === ctx.text.search(/\S/);
+    if (sameIndent && /^except\b/.test(following.text.trimStart())) {
       return false;
     }
     const name = /\bas\s+(\w+)\s*$/.exec(opens[1]);

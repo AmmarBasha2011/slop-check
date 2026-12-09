@@ -92,8 +92,7 @@ export function saveUser(user) {
 
 Medium. On by default.
 
-Catches a catch block whose only statement throws the same error again. In Python, a rethrow
-before another handler lets that exception bypass the later handler.
+Catches a catch block whose only statement throws the same error again.
 
 Why: it does nothing except add noise and a stack frame.
 
@@ -112,6 +111,13 @@ try:
 except ValueError as e:
     raise
 ```
+
+In C#, a bare `throw;` counts as throwing the same error again.
+
+Not flagged: a catch that only rethrows when another catch of the same `try`
+follows it, such as Python `except PermissionError: raise` before
+`except OSError:`, or Java `catch (FileNotFoundException e) { throw e; }` before
+`catch (IOException e)`. It lets that error skip the broader handler.
 
 ## debug-leftover
 

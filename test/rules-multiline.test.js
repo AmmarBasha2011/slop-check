@@ -235,6 +235,7 @@ describe('catch-rethrow', () => {
         assert.ok(ruleIds('a.py', lines(...block, clause)).includes('catch-rethrow'));
       }
     }
+    assert.ok(!ruleIds('a.py', lines('  except PermissionError:', '    raise', '', '  # anything else', '  except OSError:')).includes('catch-rethrow'));
   });
   test('leaves wrapped errors alone', () => {
     assert.ok(!ruleIds('a.js', lines('} catch (e) { throw new AppError(e) }')).includes('catch-rethrow'));
