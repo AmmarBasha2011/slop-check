@@ -5,6 +5,13 @@ Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
 ## [Unreleased]
 
+### Fixed
+
+- `change-history-comment` no longer flags a past participle that describes the value
+  (`// Converted to UTC before we compare`), and `disclaimer-comment` no longer flags
+  advice to the caller or a fake in a test file
+  ([#77](https://github.com/tisankanj/slop-check/issues/77)).
+
 ## [1.4.0] - 2026-12-09
 
 ### Added
